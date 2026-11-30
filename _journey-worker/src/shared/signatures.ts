@@ -51,6 +51,11 @@ export const UA_SIGNATURES: readonly UaSignature[] = [
   { pattern: "Amazonbot", name: "Amazonbot", operator: "Amazon", kind: "ai-training", cfVerifies: true },
   { pattern: "CCBot", name: "CCBot", operator: "Common Crawl", kind: "ai-training", cfVerifies: false },
   { pattern: "MistralAI-User", name: "MistralAI-User", operator: "Mistral", kind: "ai-assistant", cfVerifies: false },
+  // Exa: ExaUser fetches live on a user's or an Exa-API app's request (used by Instinct, among
+  // others — the request does not name the app); ExaSearchBot crawls. cfVerifies false: too few
+  // observed visits (1 ExaSearchBot, 0 ExaUser by 2026-11-30) to set it.
+  { pattern: "ExaUser", name: "ExaUser", operator: "Exa", kind: "ai-assistant", cfVerifies: false },
+  { pattern: "ExaSearchBot", name: "ExaSearchBot", operator: "Exa", kind: "search", cfVerifies: false },
 ];
 
 export function matchUserAgent(ua: string | null | undefined): UaSignature | null {
@@ -206,6 +211,10 @@ export const OPERATORS: readonly Operator[] = [
   // Chrome-on-Linux string with no agent name, so there is no UA_SIGNATURES entry: unsigned
   // Muse requests look like people.
   { origin: "https://muse.ai", operator: "Meta", product: "Muse", kind: "ai-assistant" },
+  // Exa's ExaUser fetcher. Directory confirmed live 2026-11-30 (1 Ed25519 key). crawler.exa.ai
+  // (ExaSearchBot, seen signing here 2026-11-26) serves a different key and is not listed:
+  // one report shows ExaUser signing from it, which would turn real requests into "invalid".
+  { origin: "https://exauser.crawler.exa.ai", operator: "Exa", product: "ExaUser", kind: "ai-assistant" },
   {
     origin: "https://eleviq.solutions",
     operator: "ElevIQ",

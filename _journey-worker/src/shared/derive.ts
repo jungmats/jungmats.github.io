@@ -131,9 +131,11 @@ export function deriveVisitor(signals: VisitorSignals): VisitorClass {
     // Level 1 — Verified.
     level = "verified";
     method = "web-bot-auth";
-    kind = operator?.kind ?? ua?.kind ?? "unknown";
-    // A UA name from the same operator is more specific (ChatGPT-User vs "ChatGPT agent").
-    name = ua && operator && ua.operator === operator.operator ? ua.name : operator?.product ?? n.sigAgent;
+    // A UA name from the same operator is more specific (ChatGPT-User vs "ChatGPT agent"),
+    // and so is its kind: one operator may sign both crawler and assistant traffic (Exa).
+    const sameOperator = !!ua && !!operator && ua.operator === operator.operator;
+    kind = (sameOperator ? ua?.kind : operator?.kind) ?? ua?.kind ?? "unknown";
+    name = sameOperator ? ua!.name : operator?.product ?? n.sigAgent;
   } else if (n.cfCategory) {
     // Level 2 — Attested.
     level = "attested";
