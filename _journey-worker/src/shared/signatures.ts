@@ -59,6 +59,23 @@ export const UA_SIGNATURES: readonly UaSignature[] = [
   // observed visits (1 ExaSearchBot, 0 ExaUser by 2026-11-30) to set it.
   { pattern: "ExaUser", name: "ExaUser", operator: "Exa", kind: "ai-assistant", cfVerifies: false },
   { pattern: "ExaSearchBot", name: "ExaSearchBot", operator: "Exa", kind: "search", cfVerifies: false },
+  // Signers seen on eleviq.solutions 2026-11-17 → 2026-11-30 (site-logger/scripts/signers.mjs),
+  // added with their OPERATORS entry so unsigned visits are named too. cfVerifies false: too
+  // few visits to set it (DOC-3).
+  { pattern: "RiverBot", name: "RiverBot", operator: "River", kind: "ai-training", cfVerifies: false },
+  { pattern: "AhrefsBot", name: "AhrefsBot", operator: "Ahrefs", kind: "other-bot", cfVerifies: false },
+  // ibou's four crawlers (https://www.ibou.com/crawlers.html).
+  { pattern: "ibou-search", name: "ibou-search", operator: "ibou", kind: "search", cfVerifies: false },
+  { pattern: "ibou-discovery", name: "ibou-discovery", operator: "ibou", kind: "search", cfVerifies: false },
+  { pattern: "ibou-images", name: "ibou-images", operator: "ibou", kind: "search", cfVerifies: false },
+  { pattern: "ibou-news", name: "ibou-news", operator: "ibou", kind: "search", cfVerifies: false },
+  // Babbar's SEO crawler (UA links babbar.tech); its visits arrive signed by ibou.io, so it is
+  // filed under ibou for the same-operator rule (deriveVisitor). Not on ibou's crawler page.
+  { pattern: "Barkrowler", name: "Barkrowler", operator: "ibou", kind: "other-bot", cfVerifies: false },
+  { pattern: "AIWebIndex", name: "AIWebIndex", operator: "Lyrenth", kind: "search", cfVerifies: false },
+  { pattern: "Pandalytics", name: "Pandalytics", operator: "DomainsBot", kind: "other-bot", cfVerifies: false },
+  // Link previews (embeds), like facebookexternalhit.
+  { pattern: "Iframely", name: "Iframely", operator: "Iframely", kind: "other-bot", cfVerifies: false },
 ];
 
 export function matchUserAgent(ua: string | null | undefined): UaSignature | null {
@@ -227,6 +244,19 @@ export const OPERATORS: readonly Operator[] = [
   // redirects there. Both listed because it is not known which one Signature-Agent names.
   { origin: "https://www.browserbase.com", operator: "Browserbase", product: "Browserbase", kind: "ai-assistant" },
   { origin: "https://browserbase.com", operator: "Browserbase", product: "Browserbase", kind: "ai-assistant" },
+  // Signers seen on eleviq.solutions 2026-11-17 → 2026-11-30, all directories live 2026-11-30
+  // (site-logger/scripts/signers.mjs --probe). Crawlers and SEO bots too: a checked signature
+  // names them better than a Cloudflare category. When a User-Agent name of the same operator
+  // is on the list, it sets the name and kind (deriveVisitor).
+  { origin: "https://river.ai", operator: "River", product: "RiverBot", kind: "ai-training" },
+  { origin: "https://ahrefs.com", operator: "Ahrefs", product: "AhrefsBot", kind: "other-bot" },
+  { origin: "https://ibou.io", operator: "ibou", product: "ibou", kind: "search" },
+  { origin: "https://api.lyrenth.com", operator: "Lyrenth", product: "AIWebIndex", kind: "search" },
+  { origin: "https://bot.duckduckgo.com", operator: "DuckDuckGo", product: "DuckDuckBot", kind: "search" },
+  { origin: "https://domainsbot.com", operator: "DomainsBot", product: "Pandalytics", kind: "other-bot" },
+  { origin: "https://iframely.com", operator: "Iframely", product: "Iframely", kind: "other-bot" },
+  // ExaSearchBot. ExaUser signs from exauser.crawler.exa.ai (above) with a different key.
+  { origin: "https://crawler.exa.ai", operator: "Exa", product: "ExaSearchBot", kind: "search" },
   {
     origin: "https://eleviq.solutions",
     operator: "ElevIQ",
