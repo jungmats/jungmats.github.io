@@ -221,6 +221,12 @@ export const OPERATORS: readonly Operator[] = [
   // Google-Agent (experimental, subset of requests signed). Directory confirmed live 2026-11-30
   // (5 Ed25519 keys with short `kid`s — matched as well as thumbprints, see signature-check.ts).
   { origin: "https://agent.bot.goog", operator: "Google", product: "Google-Agent", kind: "ai-assistant" },
+  // Browserbase: cloud browsers that AI agents run on (one of Cloudflare's first signed agents).
+  // A valid signature proves the request came through Browserbase, not whose agent it is.
+  // Directory confirmed live 2026-11-30 at www.browserbase.com (2 Ed25519 keys); the bare domain
+  // redirects there. Both listed because it is not known which one Signature-Agent names.
+  { origin: "https://www.browserbase.com", operator: "Browserbase", product: "Browserbase", kind: "ai-assistant" },
+  { origin: "https://browserbase.com", operator: "Browserbase", product: "Browserbase", kind: "ai-assistant" },
   {
     origin: "https://eleviq.solutions",
     operator: "ElevIQ",
