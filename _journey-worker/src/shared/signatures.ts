@@ -200,6 +200,12 @@ export interface Operator {
 export const OPERATORS: readonly Operator[] = [
   // Directory confirmed live 2026-09-11 (eleviq-lab/gateway/src/lib/registry.ts).
   { origin: "https://chatgpt.com", operator: "OpenAI", product: "ChatGPT agent", kind: "ai-assistant" },
+  // Meta's Muse agent. Directory confirmed live 2026-11-30 (2 Ed25519 keys). Muse signs only
+  // part of its requests (since Oct/Nov 2026), from muse.ai only since 2026-11-09 (before:
+  // www.meta.com, which also signs other Meta bots, so it is not listed). Its UA is a plain
+  // Chrome-on-Linux string with no agent name, so there is no UA_SIGNATURES entry: unsigned
+  // Muse requests look like people.
+  { origin: "https://muse.ai", operator: "Meta", product: "Muse", kind: "ai-assistant" },
   {
     origin: "https://eleviq.solutions",
     operator: "ElevIQ",
