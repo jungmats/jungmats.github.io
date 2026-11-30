@@ -104,7 +104,14 @@ export function createSignatureChecker(options: CheckerOptions) {
       if (typeof k.exp === "number" && nowSec > k.exp) continue;
       try {
         const { d: _private, ...pub } = k as Record<string, unknown>;
-        out.push(await verifierFromJWK(pub as unknown as JsonWebKey));
+        const v = await verifierFromJWK(pub as unknown as JsonWebKey);
+        out.push(v);
+        // verifierFromJWK keys by RFC 7638 thumbprint (what the draft requires). Some operators
+        // publish a short `kid` too (Google: "mhxuPw") and may sign with it; accept both so
+        // such requests are not judged "invalid".
+        if (typeof pub.kid === "string" && pub.kid && pub.kid !== v.keyid) {
+          out.push({ algorithm: v.algorithm, keyid: pub.kid, verify: (data, sig) => v.verify(data, sig) });
+        }
       } catch {
         // not a usable key (wrong kty/crv, malformed) — skip it
       }

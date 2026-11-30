@@ -41,6 +41,9 @@ export const UA_SIGNATURES: readonly UaSignature[] = [
   // Google-Extended is a robots.txt token, not a User-Agent; kept so old rows still resolve.
   { pattern: "Google-Extended", name: "Google-Extended", operator: "Google", kind: "ai-training", cfVerifies: false },
   { pattern: "Googlebot", name: "Googlebot", operator: "Google", kind: "search", cfVerifies: true },
+  // Google's user-triggered agent ("navigate the web and perform actions upon user request").
+  // Signs a subset of requests from agent.bot.goog (see OPERATORS). No visits by 2026-11-30.
+  { pattern: "Google-Agent", name: "Google-Agent", operator: "Google", kind: "ai-assistant", cfVerifies: false },
   { pattern: "bingbot", name: "Bingbot", operator: "Microsoft", kind: "search", cfVerifies: true },
   { pattern: "meta-externalagent", name: "meta-externalagent", operator: "Meta", kind: "ai-training", cfVerifies: false },
   // Link previews for shared posts — other-bot (§5.2), not search.
@@ -215,6 +218,9 @@ export const OPERATORS: readonly Operator[] = [
   // (ExaSearchBot, seen signing here 2026-11-26) serves a different key and is not listed:
   // one report shows ExaUser signing from it, which would turn real requests into "invalid".
   { origin: "https://exauser.crawler.exa.ai", operator: "Exa", product: "ExaUser", kind: "ai-assistant" },
+  // Google-Agent (experimental, subset of requests signed). Directory confirmed live 2026-11-30
+  // (5 Ed25519 keys with short `kid`s — matched as well as thumbprints, see signature-check.ts).
+  { origin: "https://agent.bot.goog", operator: "Google", product: "Google-Agent", kind: "ai-assistant" },
   {
     origin: "https://eleviq.solutions",
     operator: "ElevIQ",
