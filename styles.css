@@ -472,3 +472,130 @@ footer a {
     padding: 1.5rem 1.25rem;
   }
 }
+
+/* ---------- Homepage ---------- */
+
+/* Hero: the homepage header leads with the customer problem; the company
+   name becomes a small kicker above it. */
+header.hero {
+  padding: 3.25rem 1.5rem 3.5rem;
+}
+
+header.hero .brand-line {
+  margin-top: 1.25rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+header.hero h1 {
+  max-width: 700px;
+  margin: 0.6rem auto 0;
+  font-size: 2.3rem;
+  line-height: 1.2;
+}
+
+header.hero .hero-sub {
+  max-width: 580px;
+  margin-top: 1rem;
+  font-size: 1.05rem;
+}
+
+@media (max-width: 680px) {
+  header.hero h1 {
+    font-size: 1.65rem;
+  }
+}
+
+/* Readiness tile: one self-check question per service */
+.readiness-questions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.readiness-questions li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--grey);
+  color: var(--text);
+  font-weight: 500;
+}
+
+.readiness-questions .q-icon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 8px;
+  background: rgba(0, 190, 226, 0.14);
+  color: var(--heading-color);
+}
+
+.readiness-questions .q-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Offering cards with icon and accent */
+.offering-card.accent {
+  border-top: 4px solid var(--cyan);
+}
+
+.offering-card.accent-yellow {
+  border-top-color: var(--yellow);
+}
+
+.offering-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  margin-bottom: 0.75rem;
+  border-radius: 10px;
+  background: rgba(0, 190, 226, 0.12);
+  color: var(--heading-color);
+}
+
+.offering-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* Founder profile */
+.profile {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.5rem;
+}
+
+.profile img.portrait {
+  flex-shrink: 0;
+  width: 128px;
+  height: 128px;
+  border-radius: 50%;
+  border: 3px solid var(--cyan);
+  object-fit: cover;
+}
+
+.profile p:first-child {
+  margin-top: 0;
+}
+
+@media (max-width: 560px) {
+  .profile {
+    flex-direction: column;
+    align-items: center;
+  }
+}
