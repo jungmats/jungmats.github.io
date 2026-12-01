@@ -590,6 +590,22 @@ header.hero .hero-sub {
   color: var(--heading-color);
 }
 
+.offering-head {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 0.6rem;
+}
+
+.offering-head .offering-icon {
+  flex-shrink: 0;
+  margin-bottom: 0;
+}
+
+.offering-head h3 {
+  margin: 0;
+}
+
 .offering-icon svg {
   width: 24px;
   height: 24px;
