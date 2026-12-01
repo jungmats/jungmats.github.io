@@ -109,6 +109,7 @@ header img.mascot {
 }
 
 header h1,
+header .hero-title,
 header .brand-line {
   margin: 0;
   font-family: var(--heading-font);
@@ -470,5 +471,307 @@ footer a {
 
   .container {
     padding: 1.5rem 1.25rem;
+  }
+}
+
+/* ---------- Homepage ---------- */
+
+/* Hero: the homepage header leads with the customer problem; the company
+   name becomes a small kicker above it. */
+header.hero {
+  padding: 3.25rem 1.5rem 3.5rem;
+}
+
+header.hero .brand-line {
+  margin-top: 1.25rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+header.hero h1,
+header.hero .hero-title {
+  max-width: 700px;
+  color: #ffffff;
+  margin: 0.6rem auto 0;
+  font-size: 2.3rem;
+  line-height: 1.2;
+}
+
+header.hero .hero-sub {
+  max-width: 580px;
+  margin-top: 1rem;
+  font-size: 1.05rem;
+}
+
+@media (max-width: 680px) {
+  header.hero h1,
+  header.hero .hero-title {
+    font-size: 1.65rem;
+  }
+}
+
+/* Readiness tile: one self-check question per service */
+.readiness-questions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.readiness-questions li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--grey);
+  color: var(--text);
+  font-weight: 500;
+}
+
+.readiness-questions .q-icon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 8px;
+  background: rgba(0, 190, 226, 0.14);
+  color: var(--heading-color);
+}
+
+.readiness-questions .q-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Offering cards with icon and accent */
+.offering-card.accent {
+  border-top: 4px solid var(--cyan);
+}
+
+.offering-card.accent-yellow {
+  border-top-color: var(--yellow);
+}
+
+.offering-card.accent-petrol {
+  border-top-color: var(--petrol);
+}
+
+.offering-card.accent-blue {
+  border-top-color: var(--blue);
+}
+
+@media (prefers-color-scheme: dark) {
+  .offering-card.accent-petrol {
+    border-top-color: #2a9aa8;
+  }
+
+  .offering-card.accent-blue {
+    border-top-color: #6f8fd6;
+  }
+}
+
+.offering-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  margin-bottom: 0.75rem;
+  border-radius: 10px;
+  background: rgba(0, 190, 226, 0.12);
+  color: var(--heading-color);
+}
+
+.offering-head {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 0.6rem;
+}
+
+.offering-head .offering-icon {
+  flex-shrink: 0;
+  margin-bottom: 0;
+}
+
+.offering-head h3 {
+  margin: 0;
+}
+
+.offering-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* Founder profile */
+.profile {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.5rem;
+}
+
+.profile img.portrait {
+  flex-shrink: 0;
+  width: 128px;
+  height: 128px;
+  border-radius: 50%;
+  border: 3px solid var(--cyan);
+  object-fit: cover;
+}
+
+.profile p:first-child {
+  margin-top: 0;
+}
+
+@media (max-width: 560px) {
+  .profile {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+
+/* ---------- Service pages ---------- */
+
+/* Icon rows that carry a sentence rather than a short question */
+.readiness-questions.detailed {
+  margin: 1rem 0;
+}
+
+.readiness-questions.detailed li {
+  align-items: flex-start;
+  font-weight: 400;
+}
+
+/* Numbered steps joined by a vertical line */
+.timeline {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  counter-reset: step;
+}
+
+.timeline li {
+  position: relative;
+  counter-increment: step;
+  padding: 0.2rem 0 1.25rem 3rem;
+  color: var(--text-muted);
+}
+
+.timeline li:last-child {
+  padding-bottom: 0;
+}
+
+.timeline li b {
+  color: var(--heading-color);
+}
+
+.timeline li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--cyan);
+  color: #ffffff;
+  font-family: var(--heading-font);
+  font-weight: 700;
+}
+
+.timeline li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: calc(1rem - 1px);
+  top: 2.25rem;
+  bottom: 0.25rem;
+  width: 2px;
+  background: var(--border);
+}
+
+/* Engagement cards */
+.offering-card.accent p.price {
+  font-size: 1.05rem;
+}
+
+/* Fold-out FAQ */
+.faq {
+  border-top: 1px solid var(--border);
+}
+
+.faq:last-of-type {
+  border-bottom: 1px solid var(--border);
+}
+
+.faq summary {
+  position: relative;
+  padding: 0.85rem 2rem 0.85rem 0;
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--heading-font);
+  font-weight: 700;
+  color: var(--heading-color);
+}
+
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq summary::after {
+  content: "+";
+  position: absolute;
+  right: 0.25rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.3rem;
+  font-weight: 400;
+  color: var(--cyan);
+}
+
+.faq[open] summary::after {
+  content: "\2212";
+}
+
+.faq p:first-of-type {
+  margin-top: 0;
+}
+
+.faq p:last-child {
+  margin-bottom: 1rem;
+}
+
+.offerings .offering-card.wide {
+  grid-column: 1 / -1;
+}
+
+/* Photo banner across the top of a tile */
+.tile-photo {
+  margin: -1.5rem -1.75rem 1.5rem;
+}
+
+.tile-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 1;
+  object-fit: cover;
+  object-position: center 60%;
+  border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
+}
+
+@media (max-width: 680px) {
+  .tile-photo img {
+    aspect-ratio: 2 / 1;
   }
 }
