@@ -21,7 +21,7 @@ Not served on eleviq.solutions (Jekyll skips folders that start with `_`), but r
 
 1. Add an entry to `offers` in `prices.json`:
    - `id`: lowercase with hyphens, e.g. `new-offer`. It becomes the page anchor, the JSON-LD id and the quote service option.
-   - `service`: the page it belongs to (`ai-agent-readiness` or `agentic-web-monetization`).
+   - `service`: the page it belongs to (`ai-agent-readiness`, `ai-customer-journey-design` or `agentic-web-monetization`).
    - `name` and `summary` in `en` and `fr`.
    - `price` (a number, 0 = free), `from` (true for a "from" price), `unit` (`once` or `month`), optional `minimum_months`.
    - `estimate`: true if the quote service should price it. Only allowed for paid one-off offers. An offer with a setup fee plus a monthly fee would need a code change in `_journey-worker/src/pricing.ts` first.
@@ -37,6 +37,10 @@ Not served on eleviq.solutions (Jekyll skips folders that start with `_`), but r
 3. Run the steps under "Change a price".
 
 To remove an offer, delete its entry and its card or line on both pages, then run the same steps.
+
+## Offers shown on several service pages
+
+An offer belongs to one service, but another service can show it too: list its id under that service's `shows` (implementation is owned by `ai-agent-readiness` and shown on `ai-customer-journey-design`). Both services' pages then need its anchor and price marker; its JSON-LD offer and its link in the journeys point to the owning service's page.
 
 ## What the script writes (never edit these by hand)
 
