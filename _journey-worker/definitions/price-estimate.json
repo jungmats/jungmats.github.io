@@ -30,7 +30,7 @@
             "uniqueItems": true,
             "items": {
               "type": "string",
-              "enum": ["site-report", "implementation-kit", "implementation-done-for-you", "customer-journey-analysis", "monetization-diagnostic", "monetization-blueprint"]
+              "enum": ["site-report", "implementation-kit", "implementation-done-for-you", "customer-journey-design", "monetization-diagnostic", "monetization-blueprint"]
             },
             "description": "One or more engagement options.",
             "log": true
@@ -73,7 +73,7 @@
           "message": { "type": "string", "maxLength": 1000, "description": "Anything the user wants ElevIQ to know.", "sensitive": true },
           "preferred_option": {
             "type": "string",
-            "enum": ["site-report", "implementation-kit", "implementation-done-for-you", "customer-journey-analysis", "monetization-diagnostic", "monetization-blueprint", "none"],
+            "enum": ["site-report", "implementation-kit", "implementation-done-for-you", "customer-journey-design", "monetization-diagnostic", "monetization-blueprint", "none"],
             "description": "The option your user leans toward, if any.",
             "log": true
           },
@@ -99,7 +99,7 @@
       "properties": {
         "preferred_option": {
           "type": "string",
-          "enum": ["site-report", "implementation-kit", "implementation-done-for-you", "customer-journey-analysis", "monetization-diagnostic", "monetization-blueprint", "none"],
+          "enum": ["site-report", "implementation-kit", "implementation-done-for-you", "customer-journey-design", "monetization-diagnostic", "monetization-blueprint", "none"],
           "description": "The option your user leans toward, if any.",
           "log": true
         },

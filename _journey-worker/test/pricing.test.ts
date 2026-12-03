@@ -68,9 +68,9 @@ test("estimate can be repeated, updates its data, and stays offered next to clos
     s = applyStep(PRICING, s, plan as StepPlan, T0, { result: {}, log: { total: 1 } }).state;
   };
   send(["site-report"], { website_url: "https://example.com" });
-  send(["customer-journey-analysis", "monetization-diagnostic"]);
+  send(["customer-journey-design", "monetization-diagnostic"]);
   assert.deepEqual(s.completedSteps, ["estimate"]);
-  assert.deepEqual(s.stepData.estimate.options, ["customer-journey-analysis", "monetization-diagnostic"]);
+  assert.deepEqual(s.stepData.estimate.options, ["customer-journey-design", "monetization-diagnostic"]);
   assert.equal(s.stepData.estimate.website_url, "https://example.com", "fields left out of a repeat are kept");
   assert.equal(s.stepData.estimate.total, 1, "handler log values are stored beside logged fields");
   assert.deepEqual(nextSteps(PRICING, s).map((n) => n.step), ["estimate", "close"]);
@@ -127,7 +127,7 @@ test("cancel fields cannot be required, sensitive or shadow a built-in field", (
 
 test("estimate sums option prices, dated and valid 30 days", () => {
   const q = buildEstimate(["site-report", "monetization-diagnostic"], T0);
-  assert.equal(q.total, 499 + 2900);
+  assert.equal(q.total, 99 + 2900);
   assert.equal(q.total_is_minimum, false);
   assert.equal(q.currency, "EUR");
   assert.equal(q.prices_as_of, "2026-10-15");
@@ -137,7 +137,7 @@ test("estimate sums option prices, dated and valid 30 days", () => {
 
 test("a from price makes the total a minimum", () => {
   const q = buildEstimate(["site-report", "implementation-kit"], T0);
-  assert.equal(q.total, 499 + 490);
+  assert.equal(q.total, 99 + 490);
   assert.equal(q.total_is_minimum, true);
   assert.deepEqual(q.lines.map((l) => l.from), [false, true]);
 });
@@ -151,6 +151,7 @@ test("prices come from _data/prices.json: paid one-off offers marked estimate, n
     assert.equal(config.pricing.options[o.id].from, o.from);
   }
   assert.ok(!("monthly-monitoring" in config.pricing.options), "monthly prices are not summed with one-off prices");
+  assert.ok(!("journey-monitoring" in config.pricing.options), "monthly prices are not summed with one-off prices");
   assert.ok(!("prospect-preview" in config.pricing.options));
 });
 
@@ -163,7 +164,7 @@ test("budget is read from a price ceiling constraint in EUR only", () => {
 });
 
 test("budget check says whether the estimate fits and which options would", () => {
-  const q = buildEstimate(["customer-journey-analysis"], T0);
+  const q = buildEstimate(["customer-journey-design"], T0);
   const tight = checkBudget(q, { constraints: [{ field: "price", op: "lte", value: 1000, unit: "EUR" }] });
   assert.equal(tight.stated, true);
   assert.equal(tight.stated && tight.fits, false);

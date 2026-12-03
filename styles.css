@@ -751,6 +751,55 @@ header.hero .hero-sub {
   margin-bottom: 1rem;
 }
 
+/* Engagement option cards: the full scope folds out under the price.
+   The text stays in the HTML, so crawlers and AI assistants read it. */
+.offerings:has(.scope) {
+  align-items: start; /* opening one card doesn't stretch its neighbour */
+}
+
+.scope {
+  margin-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.scope summary {
+  position: relative;
+  padding: 0.6rem 1.75rem 0 0;
+  cursor: pointer;
+  list-style: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--heading-color);
+}
+
+.scope summary::-webkit-details-marker {
+  display: none;
+}
+
+.scope summary::after {
+  content: "+";
+  position: absolute;
+  right: 0.1rem;
+  top: 0.35rem;
+  font-size: 1.2rem;
+  font-weight: 400;
+  color: var(--cyan);
+}
+
+.scope[open] summary::after {
+  content: "\2212";
+}
+
+.scope ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.1rem;
+  font-size: 0.95rem;
+}
+
+.scope li {
+  margin: 0.3rem 0;
+}
+
 .offerings .offering-card.wide {
   grid-column: 1 / -1;
 }

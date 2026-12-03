@@ -4,7 +4,7 @@
 
   <url>
     <loc>https://eleviq.solutions/</loc>
-    <lastmod>2026-08-12</lastmod>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://eleviq.solutions/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://eleviq.solutions/fr/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://eleviq.solutions/"/>
@@ -12,7 +12,7 @@
 
   <url>
     <loc>https://eleviq.solutions/fr/</loc>
-    <lastmod>2026-08-12</lastmod>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://eleviq.solutions/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://eleviq.solutions/fr/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://eleviq.solutions/"/>
@@ -20,7 +20,7 @@
 
   <url>
     <loc>https://eleviq.solutions/services/ai-agent-readiness.html</loc>
-    <lastmod>2026-08-12</lastmod>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://eleviq.solutions/services/ai-agent-readiness.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://eleviq.solutions/fr/services/ai-agent-readiness.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://eleviq.solutions/services/ai-agent-readiness.html"/>
@@ -28,15 +28,31 @@
 
   <url>
     <loc>https://eleviq.solutions/fr/services/ai-agent-readiness.html</loc>
-    <lastmod>2026-08-12</lastmod>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://eleviq.solutions/services/ai-agent-readiness.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://eleviq.solutions/fr/services/ai-agent-readiness.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://eleviq.solutions/services/ai-agent-readiness.html"/>
   </url>
 
   <url>
+    <loc>https://eleviq.solutions/services/ai-customer-journey-design.html</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://eleviq.solutions/services/ai-customer-journey-design.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://eleviq.solutions/fr/services/ai-customer-journey-design.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://eleviq.solutions/services/ai-customer-journey-design.html"/>
+  </url>
+
+  <url>
+    <loc>https://eleviq.solutions/fr/services/ai-customer-journey-design.html</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://eleviq.solutions/services/ai-customer-journey-design.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://eleviq.solutions/fr/services/ai-customer-journey-design.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://eleviq.solutions/services/ai-customer-journey-design.html"/>
+  </url>
+
+  <url>
     <loc>https://eleviq.solutions/services/agentic-web-monetization.html</loc>
-    <lastmod>2026-08-12</lastmod>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://eleviq.solutions/services/agentic-web-monetization.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://eleviq.solutions/fr/services/agentic-web-monetization.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://eleviq.solutions/services/agentic-web-monetization.html"/>
@@ -44,7 +60,7 @@
 
   <url>
     <loc>https://eleviq.solutions/fr/services/agentic-web-monetization.html</loc>
-    <lastmod>2026-08-12</lastmod>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://eleviq.solutions/services/agentic-web-monetization.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://eleviq.solutions/fr/services/agentic-web-monetization.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://eleviq.solutions/services/agentic-web-monetization.html"/>
@@ -52,7 +68,7 @@
 
   <url>
     <loc>https://eleviq.solutions/technologies.html</loc>
-    <lastmod>2026-08-27</lastmod>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://eleviq.solutions/technologies.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://eleviq.solutions/fr/technologies.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://eleviq.solutions/technologies.html"/>
@@ -60,7 +76,7 @@
 
   <url>
     <loc>https://eleviq.solutions/fr/technologies.html</loc>
-    <lastmod>2026-08-27</lastmod>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://eleviq.solutions/technologies.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://eleviq.solutions/fr/technologies.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://eleviq.solutions/technologies.html"/>

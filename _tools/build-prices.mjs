@@ -16,6 +16,10 @@
  *   _data/prices.json at build time);
  * - llms.txt: the "List prices" section between <!-- prices:begin --> and <!-- prices:end -->.
  *
+ * A service can also show offers that belong to another service (`shows`, e.g.
+ * implementation, which serves several services): their prices and offer nodes
+ * appear on its pages too, with the owning service's page as their URL.
+ *
  * It fails if a page lacks a marker for one of its service's offers, or has a
  * marker for an unknown offer.
  */
@@ -47,9 +51,19 @@ for (const o of data.offers) {
   if (o.estimate && (o.unit !== "once" || o.price === 0)) errors.push(`offer "${o.id}": only paid one-off offers can be estimated`);
   for (const l of LANGS) if (!o.name?.[l] || !o.summary?.[l]) errors.push(`offer "${o.id}": name and summary needed in ${l}`);
 }
+for (const s of data.services) {
+  for (const id of s.shows ?? []) {
+    const o = data.offers.find((x) => x.id === id);
+    if (!o) errors.push(`service "${s.id}": shows unknown offer "${id}"`);
+    else if (o.service === s.id) errors.push(`service "${s.id}": shows its own offer "${id}"`);
+  }
+}
 fail();
 
 const offersOf = (serviceId) => data.offers.filter((o) => o.service === serviceId);
+/** The offers a service's pages show: its own, then those it borrows. */
+const shownBy = (s) => [...offersOf(s.id), ...(s.shows ?? []).map((id) => data.offers.find((o) => o.id === id))];
+const ownerOf = (o) => data.services.find((s) => s.id === o.service);
 const estimable = data.offers.filter((o) => o.estimate);
 const url = (path, anchor) => data.site + path + (anchor ? `#${anchor}` : "");
 const serviceId = (s) => `${data.site}/#service-${s.id}`;
@@ -83,7 +97,8 @@ function priceSpecification(o) {
   return { "@type": "PriceSpecification", price: o.price, ...base };
 }
 
-function offerNode(o, service, lang) {
+function offerNode(o, lang) {
+  const service = ownerOf(o);
   const minimum = o.minimum_months
     ? lang === "fr" ? ` ${o.minimum_months} mois minimum.` : ` ${o.minimum_months}-month minimum.`
     : "";
@@ -100,7 +115,7 @@ function offerNode(o, service, lang) {
 }
 
 function serviceNode(service, lang) {
-  const offers = offersOf(service.id);
+  const offers = shownBy(service);
   const node = {
     "@context": "https://schema.org",
     "@type": "Service",
@@ -114,7 +129,7 @@ function serviceNode(service, lang) {
     hasOfferCatalog: {
       "@type": "OfferCatalog",
       name: service.catalog[lang],
-      itemListElement: offers.map((o) => offerNode(o, service, lang)),
+      itemListElement: offers.map((o) => offerNode(o, lang)),
     },
   };
   if (offers.some((o) => o.estimate)) {
@@ -167,7 +182,7 @@ function replaceBlock(text, rel, marker, replacement) {
 
 /* Service pages: JSON-LD and visible prices. */
 for (const service of data.services) {
-  const own = new Map(offersOf(service.id).map((o) => [o.id, o]));
+  const own = new Map(shownBy(service).map((o) => [o.id, o]));
   for (const lang of LANGS) {
     update(service.pages[lang].slice(1), (text, rel) => {
       text = replaceBlock(text, rel, "prices:jsonld", scriptBlock("prices:jsonld", serviceNode(service, lang)));
@@ -242,13 +257,17 @@ update("llms.txt", (text, rel) => {
     `<!-- prices:begin (${GENERATED}) -->`,
     "## List prices",
     "",
-    `In EUR, excluding VAT, as of ${data.as_of}. Implementation is quoted from the site report's action plan, so its price is fixed before work starts. Anything not listed here (more journeys or markets, architecture design, re-tests, larger implementation work) is quoted on request: see "Request scope & pricing" below. The ids in brackets are the \`options\` of the \`price-estimate\` journey.`,
+    `In EUR, excluding VAT, as of ${data.as_of}. Implementation is quoted from the site report's action plan or the AI Customer Journey Design's recommendations, so its price is fixed before work starts. Anything not listed here (more journeys or markets, architecture design, re-tests, larger implementation work) is quoted on request: see "Request scope & pricing" below. The ids in brackets are the \`options\` of the \`price-estimate\` journey.`,
     "",
   ];
   for (const s of data.services) {
     out.push(`- [${s.name.en}](${url(s.pages.en)})`);
     for (const o of offersOf(s.id)) {
       out.push(`  - ${o.name.en}${o.estimate ? ` (\`${o.id}\`)` : ""}: ${priceText(o, "en", { html: false })}. ${o.summary.en}`);
+    }
+    const borrowed = (s.shows ?? []).map((id) => data.offers.find((o) => o.id === id));
+    if (borrowed.length) {
+      out.push(`  - Also available: ${borrowed.map((o) => `${o.name.en} (\`${o.id}\`)`).join(", ")}, as listed under ${ownerOf(borrowed[0]).name.en}.`);
     }
   }
   out.push("<!-- prices:end -->");
