@@ -112,7 +112,7 @@ Example start request:
 For assistants connected to ElevIQ as an MCP server (a connector). The same journeys with the same rules, as tools. No account or authentication.
 
 - Endpoint: `https://agents.eleviq.solutions/mcp` (Streamable HTTP, protocol 2026-07-28; earlier versions with `initialize`).
-- Tools: `start_site_visit`, `site_visit_report`, `cancel_site_visit`; `start_price_estimate`, `price_estimate_estimate`, `price_estimate_close`, `cancel_price_estimate`; `get_journey`.
+- Tools: `start_site_visit`, `submit_site_visit_report`, `cancel_site_visit`; `start_price_estimate`, `calculate_price_estimate`, `price_estimate_close`, `cancel_price_estimate`; `get_journey`.
 - Each start tool takes the intent fields described above and returns a `journey_id` for the journey's other tools. Every result names the tools to call next (`next_steps[].tool`, `cancel_tool`).
 - Booking has its own MCP server: see "Booking API" below.
 

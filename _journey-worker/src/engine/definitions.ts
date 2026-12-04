@@ -57,6 +57,9 @@ export function lintDefinition(def: JourneyDefinition): JourneyDefinition {
     }
     if (step.terminal && step.repeatable) errs.push(`step "${name}": a terminal step cannot be repeatable`);
     if (step.handler !== undefined && (typeof step.handler !== "string" || !step.handler)) errs.push(`step "${name}": handler must be a name`);
+    if (step.tool !== undefined && (typeof step.tool !== "string" || !/^[a-zA-Z0-9_-]{1,64}$/.test(step.tool))) {
+      errs.push(`step "${name}": tool must be an MCP tool name (letters, digits, _ and -, at most 64)`);
+    }
     if (step.terminal) terminals++;
   }
   if (names.length && terminals === 0) errs.push("at least one step must be terminal");

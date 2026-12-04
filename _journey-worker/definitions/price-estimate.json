@@ -15,6 +15,7 @@
   "steps": {
     "estimate": {
       "title": "Estimate the price",
+      "tool": "calculate_price_estimate",
       "description": "Returns an indicative price for the chosen options right away. Nothing is sent to anyone. Send it again with other options to compare.",
       "requires": [],
       "repeatable": true,

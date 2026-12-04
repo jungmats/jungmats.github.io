@@ -53,6 +53,11 @@ ids, and the Worker refuses to load if they differ.
 - **Repeatable steps.** `"repeatable": true` lets a completed step be sent again.
   Its logged data is updated: fields sent again replace the earlier values, fields
   left out keep them.
+- **Tool names.** A step's MCP tool is named `<journey>_<step>` unless the step
+  sets `"tool"`. Set it when the generated name doesn't say what the call does,
+  with a verb first (`submit_site_visit_report`, `calculate_price_estimate`), so
+  agents and audits can tell reads from writes. Step names, REST paths and stored
+  data are unaffected.
 - **`welcome`** in a definition is returned with the start response.
 - **Contact details in one place.** `email`, `name` and `message` from the
   `close` step are `sensitive`, so they never reach the journey record or the

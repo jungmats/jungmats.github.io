@@ -39,7 +39,8 @@ const TOOL_NAME = /^[a-zA-Z0-9_-]{1,64}$/;
 
 const slug = (id: string) => id.replace(/-/g, "_");
 export const startTool = (definition: string) => `start_${slug(definition)}`;
-export const stepTool = (definition: string, step: string) => `${slug(definition)}_${slug(step)}`;
+/** A step's MCP tool: its `tool` name if the definition gives one, else `<journey>_<step>`. */
+export const stepTool = (def: JourneyDefinition, step: string) => def.steps[step]?.tool ?? `${slug(def.id)}_${slug(step)}`;
 export const cancelTool = (definition: string) => `cancel_${slug(definition)}`;
 export const GET_TOOL = "get_journey";
 
@@ -87,10 +88,10 @@ function toolsOf(def: JourneyDefinition): Array<[Tool, ToolRoute]> {
     if ("journey_id" in s.fields.properties) {
       throw new DefinitionError(`journey "${def.id}" step "${name}": a field may not be named "journey_id" (MCP tools use it)`);
     }
-    const needs = s.requires.length ? ` Needs ${s.requires.map((r) => `"${r}"`).join(" and ")} first (${s.requires.map((r) => stepTool(def.id, r)).join(", ")}).` : "";
+    const needs = s.requires.length ? ` Needs ${s.requires.map((r) => `"${r}"`).join(" and ")} first (${s.requires.map((r) => stepTool(def, r)).join(", ")}).` : "";
     const again = s.repeatable ? " Can be called again." : "";
     out.push([{
-      name: stepTool(def.id, name),
+      name: stepTool(def, name),
       title: s.title,
       description: `Step "${name}" of "${def.title}": ${s.description}${needs}${again}`,
       inputSchema: withJourneyId(s.fields, s.require_human_present ? { human_present: HUMAN_PRESENT } : {}),

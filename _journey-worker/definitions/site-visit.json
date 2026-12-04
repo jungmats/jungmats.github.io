@@ -27,6 +27,7 @@
   "steps": {
     "report": {
       "title": "Report what you concluded",
+      "tool": "submit_site_visit_report",
       "description": "Ends the journey. Every field is optional; send what you know. No personal data.",
       "requires": [],
       "terminal": "achieved",

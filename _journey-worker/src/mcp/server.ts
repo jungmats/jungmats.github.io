@@ -237,7 +237,7 @@ function nextTools(def: JourneyDefinition, s: JourneyState) {
   return {
     next_steps: nextSteps(def, s).map((n) => ({
       step: n.step,
-      tool: stepTool(def.id, n.step),
+      tool: stepTool(def, n.step),
       title: n.title,
       description: n.description,
       require_human_present: n.require_human_present,

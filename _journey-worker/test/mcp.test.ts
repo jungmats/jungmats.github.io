@@ -18,8 +18,8 @@ test("each journey gets a start tool, one tool per step, a cancel tool; plus get
   const { tools } = toolsFor([SITE, PRICE]);
   assert.deepEqual(tools.map((t) => t.name), [
     "get_journey",
-    "start_site_visit", "site_visit_report", "cancel_site_visit",
-    "start_price_estimate", "price_estimate_estimate", "price_estimate_close", "cancel_price_estimate",
+    "start_site_visit", "submit_site_visit_report", "cancel_site_visit",
+    "start_price_estimate", "calculate_price_estimate", "price_estimate_close", "cancel_price_estimate",
   ]);
 });
 
@@ -51,7 +51,7 @@ test("start tool takes the intent envelope; step tools take journey_id plus the 
 
   const close = byName.get("price_estimate_close")!;
   assert.deepEqual(close.inputSchema.required, ["journey_id", "email"]);
-  assert.ok(close.description.includes("price_estimate_estimate"), "says which tool must come first");
+  assert.ok(close.description.includes("calculate_price_estimate"), "says which tool must come first");
 
   const cancel = byName.get("cancel_price_estimate")!;
   assert.deepEqual(cancel.inputSchema.required, ["journey_id", "reason"]);

@@ -72,6 +72,10 @@ export interface StepDefinition {
   /** The step may be sent again after it was completed, e.g. to re-estimate
    * with other options. Each accepted repeat updates the step's logged data. */
   repeatable?: boolean;
+  /** MCP tool name for this step, instead of the generated `<journey>_<step>`.
+   * Use a verb-first name that says what the call does (e.g.
+   * "calculate_price_estimate"), so agents can tell reads from writes. */
+  tool?: string;
 }
 
 export interface JourneyDefinition {

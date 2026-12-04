@@ -42,7 +42,7 @@ export const mcpInfo = (origin: string) => ({
 const mcpTools = (def: JourneyDefinition) =>
   def.identity === "required"
     ? null
-    : { start: startTool(def.id), steps: Object.fromEntries(topoOrder(def).map((s) => [s, stepTool(def.id, s)])), cancel: cancelTool(def.id), read: "get_journey" };
+    : { start: startTool(def.id), steps: Object.fromEntries(topoOrder(def).map((s) => [s, stepTool(def, s)])), cancel: cancelTool(def.id), read: "get_journey" };
 
 export function handleWellKnown(origin: string): Response {
   return json({
