@@ -65,6 +65,7 @@
           <li><a href="#data-business-systems">Data &amp; Business Systems</a></li>
           <li><a href="#monetization">Monetization</a></li>
           <li><a href="#monitoring-accountability">Monitoring &amp; Accountability</a></li>
+          <li><a href="#emerging-standards">Emerging Standards We Track</a></li>
         </ul>
       </section>
 
@@ -113,7 +114,7 @@
         <p>Expose important information directly in the page response rather than requiring complex browser interaction or JavaScript execution.</p>
 
         <h3>Machine-Facing HTML &amp; Markdown</h3>
-        <p>Provide simplified representations of selected content when the normal website experience is unnecessarily difficult for machine consumers.</p>
+        <p>Provide simplified representations of selected content when the normal website experience is unnecessarily difficult for machine consumers. This can include serving Markdown when an agent asks for it through HTTP content negotiation (<code>Accept: text/markdown</code>), for example with <a href="https://developers.cloudflare.com/fundamentals/reference/markdown-for-agents/">Cloudflare Markdown for Agents</a>, or publishing <code>.md</code> versions of key pages.</p>
 
         <h3>JSON-LD</h3>
         <p>Embed structured, machine-readable information directly into web pages.</p>
@@ -145,13 +146,22 @@
         <p>Expose business information and actions through predictable programmatic interfaces.</p>
 
         <h3>MCP — Model Context Protocol</h3>
-        <p>Expose tools and capabilities that compatible AI agents can discover and call, typically via a server you run.</p>
+        <p>Expose tools and capabilities that compatible AI agents can discover and call, typically via a server you run. A server can publish an <a href="https://modelcontextprotocol.io/seps/2127-mcp-server-cards">MCP Server Card</a> that describes its tools and connection details before an agent connects.</p>
+
+        <h3><a href="https://registry.modelcontextprotocol.io">MCP Registry</a></h3>
+        <p>List publicly distributed MCP servers in the official registry, where AI clients and developers look up servers to install.</p>
 
         <h3>WebMCP</h3>
         <p>A companion, browser-native standard that exposes callable tools directly inside a web page via JavaScript, so an in-browser agent can call them without a separate server or DOM scraping. A W3C Community Group draft backed by Chrome and Edge, with native browser support expected later in 2026.</p>
 
         <h3>A2A — Agent2Agent Protocol</h3>
-        <p>Let agents built by different vendors discover each other and coordinate tasks directly — a different layer from MCP/WebMCP&rsquo;s agent-to-tool model. Originated at Google, now governed by the Linux Foundation.</p>
+        <p>Let agents built by different vendors discover each other and coordinate tasks directly — a different layer from MCP/WebMCP&rsquo;s agent-to-tool model. Originated at Google, now governed by the Linux Foundation. Each agent publishes an <a href="https://a2a-protocol.org/latest/specification/">Agent Card</a> at <code>/.well-known/agent-card.json</code> describing its skills, endpoint, and authentication requirements.</p>
+
+        <h3><a href="https://modelcontextprotocol.io/docs/extensions/apps">MCP Apps</a> &amp; <a href="https://a2ui.org">A2UI</a></h3>
+        <p>Return interactive interfaces such as forms, pickers, previews, or checkouts inside AI assistants instead of text alone. MCP Apps renders the interface in a sandboxed frame and is supported by Anthropic and OpenAI; Google&rsquo;s A2UI sends a description of native components that the assistant draws in its own style.</p>
+
+        <h3><a href="https://agentskills.io">Agent Skills</a></h3>
+        <p>Package instructions, scripts, and reference material in the open Agent Skills format (<code>SKILL.md</code>), so an agent loads a capability only when a task needs it. A draft convention also lets websites list their skills at <code>/.well-known/agent-skills/index.json</code>.</p>
 
         <h3>OpenAPI</h3>
         <p>Provide machine-readable specifications describing API endpoints, parameters, requests, and responses.</p>
@@ -170,6 +180,9 @@
 
         <h3>SaaS &amp; Business-System APIs</h3>
         <p>Connect agent actions directly to existing booking, CRM, commerce, payment, support, or other operational platforms.</p>
+
+        <h3>Agent Plugins, SDKs &amp; CLIs</h3>
+        <p>Distribute capabilities directly into the tools developers and their agents use: plugins for Claude Code, Codex, and Gemini CLI, client SDKs, and command-line tools. Mainly relevant to developer-facing businesses.</p>
 
         <p><b>Engineering patterns:</b> callable actions &middot; machine-readable parameters &middot; input validation &middot; structured JSON responses &middot; machine-readable errors &middot; HTTP status codes &middot; explicit confirmation steps &middot; request IDs &middot; safe retries</p>
       </section>
@@ -330,6 +343,30 @@
         <p>Connect paid machine usage to actual commercial events.</p>
 
         <p><b>Engineering patterns:</b> agent attribution &middot; request IDs &middot; transaction IDs &middot; external reference IDs &middot; structured logs &middot; state transitions &middot; server-side event logging &middot; usage measurement &middot; conversion attribution &middot; revenue attribution &middot; failure monitoring &middot; audit trails &middot; privacy-aware logging</p>
+      </section>
+
+      <section class="section" id="emerging-standards">
+        <h2>Emerging Standards We Track</h2>
+        <p><b>Agent standards are moving fast. The following are early-stage: draft specifications, recent announcements, or conventions with limited adoption.</b></p>
+        <p>We follow them, assess them against client needs, and recommend them only once the ecosystem supports them. Status as of December 2026.</p>
+
+        <h3><a href="https://agenticresourcediscovery.org/spec/">ARD — Agentic Resource Discovery</a></h3>
+        <p>An open specification for listing a site&rsquo;s AI capabilities (MCP servers, A2A agents, skills, and APIs) in one manifest under <code>/.well-known/</code>. Registries index these manifests so agents can choose the right tool before calling it. A proposal-stage draft developed by Microsoft, Google, GitHub, Hugging Face, Salesforce, Snowflake, and others.</p>
+
+        <h3><a href="https://github.com/Agent-Card/ai-catalog">AI Catalog</a></h3>
+        <p>The catalog format ARD builds on: a <code>/.well-known/ai-catalog.json</code> file whose entries point to each capability&rsquo;s own metadata, such as an Agent Card or MCP Server Card. Draft; adoption is still minimal.</p>
+
+        <h3><a href="https://github.com/workos/auth.md">auth.md</a></h3>
+        <p>An open protocol from WorkOS that lets an AI agent register with a service and obtain OAuth credentials on a user&rsquo;s behalf, following instructions in a Markdown file the service publishes. Built on existing OAuth standards, released in 2026, and not an IETF standard.</p>
+
+        <h3><a href="https://sierra.ai/blog/introducing-personal-agent-protocol">PAP — Personal Agent Protocol</a></h3>
+        <p>A protocol from Sierra and Meta defining how a person&rsquo;s own AI agent identifies itself to a business, opens a session, and proves what the user has authorized it to do. Announced in October 2026 with partners including Shopify, Stripe, and Walmart; production deployments are not yet confirmed.</p>
+
+        <h3><a href="https://github.com/nlweb-ai/NLWeb">NLWeb</a> &amp; <a href="https://github.com/nlweb-ai/website/blob/main/SCHEMA_SPEC.md">Schema Feeds</a></h3>
+        <p>NLWeb turns a site&rsquo;s schema.org data into a natural-language query interface that also works as an MCP server. Schema Feeds publish that data in bulk as JSON Lines, so consumers do not need to crawl every page. Most relevant for large content or product catalogs; live deployments remain rare.</p>
+
+        <h3>pricing.md</h3>
+        <p>A convention of publishing a Markdown version of the pricing page at <code>/pricing.md</code>, so agents can read prices without interpreting interactive pricing widgets. Used by a number of SaaS companies; there is no evidence yet that agents look for it systematically.</p>
       </section>
 
       <section class="section">

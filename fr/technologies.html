@@ -65,6 +65,7 @@
           <li><a href="#data-business-systems">Données et systèmes métier</a></li>
           <li><a href="#monetization">Monétisation</a></li>
           <li><a href="#monitoring-accountability">Suivi et redevabilité</a></li>
+          <li><a href="#emerging-standards">Standards émergents que nous suivons</a></li>
         </ul>
       </section>
 
@@ -113,7 +114,7 @@
         <p>Exposez les informations importantes directement dans la réponse de la page plutôt que d&rsquo;exiger une interaction complexe du navigateur ou l&rsquo;exécution de JavaScript.</p>
 
         <h3>HTML et Markdown orientés machine</h3>
-        <p>Fournissez des représentations simplifiées de certains contenus lorsque l&rsquo;expérience normale du site est inutilement difficile pour un consommateur machine.</p>
+        <p>Fournissez des représentations simplifiées de certains contenus lorsque l&rsquo;expérience normale du site est inutilement difficile pour un consommateur machine. Cela peut inclure la diffusion de Markdown lorsqu&rsquo;un agent le demande par négociation de contenu HTTP (<code>Accept: text/markdown</code>), par exemple avec <a href="https://developers.cloudflare.com/fundamentals/reference/markdown-for-agents/">Cloudflare Markdown for Agents</a>, ou la publication de versions <code>.md</code> des pages clés.</p>
 
         <h3>JSON-LD</h3>
         <p>Intégrez des informations structurées et lisibles par machine directement dans les pages web.</p>
@@ -145,13 +146,22 @@
         <p>Exposez informations et actions métier via des interfaces programmatiques prévisibles.</p>
 
         <h3>MCP — Model Context Protocol</h3>
-        <p>Exposez des outils et fonctionnalités que les agents IA compatibles peuvent découvrir et appeler, généralement via un serveur que vous exploitez.</p>
+        <p>Exposez des outils et fonctionnalités que les agents IA compatibles peuvent découvrir et appeler, généralement via un serveur que vous exploitez. Un serveur peut publier une <a href="https://modelcontextprotocol.io/seps/2127-mcp-server-cards">MCP Server Card</a> qui décrit ses outils et ses paramètres de connexion avant qu&rsquo;un agent ne s&rsquo;y connecte.</p>
+
+        <h3><a href="https://registry.modelcontextprotocol.io">MCP Registry</a></h3>
+        <p>Référencez les serveurs MCP distribués publiquement dans le registre officiel, où clients IA et développeurs recherchent les serveurs à installer.</p>
 
         <h3>WebMCP</h3>
         <p>Un standard complémentaire, natif du navigateur, qui expose des outils appelables directement à l&rsquo;intérieur d&rsquo;une page web via JavaScript, permettant à un agent dans le navigateur de les appeler sans serveur séparé ni extraction du DOM. Un brouillon de groupe communautaire du W3C porté par Chrome et Edge, avec un support natif des navigateurs attendu plus tard en 2026.</p>
 
         <h3>A2A — Agent2Agent Protocol</h3>
-        <p>Permet à des agents conçus par différents éditeurs de se découvrir et de coordonner des tâches directement entre eux — un niveau différent du modèle agent-vers-outil de MCP/WebMCP. Initié par Google, désormais gouverné par la Linux Foundation.</p>
+        <p>Permet à des agents conçus par différents éditeurs de se découvrir et de coordonner des tâches directement entre eux — un niveau différent du modèle agent-vers-outil de MCP/WebMCP. Initié par Google, désormais gouverné par la Linux Foundation. Chaque agent publie une <a href="https://a2a-protocol.org/latest/specification/">Agent Card</a> à l&rsquo;adresse <code>/.well-known/agent-card.json</code>, qui décrit ses compétences, son point d&rsquo;accès et ses exigences d&rsquo;authentification.</p>
+
+        <h3><a href="https://modelcontextprotocol.io/docs/extensions/apps">MCP Apps</a> &amp; <a href="https://a2ui.org">A2UI</a></h3>
+        <p>Renvoyez des interfaces interactives (formulaires, sélecteurs, aperçus ou paiements) directement dans les assistants IA plutôt que du texte seul. MCP Apps affiche l&rsquo;interface dans un cadre isolé et est pris en charge par Anthropic et OpenAI ; A2UI, de Google, transmet une description de composants natifs que l&rsquo;assistant affiche dans son propre style.</p>
+
+        <h3><a href="https://agentskills.io">Agent Skills</a></h3>
+        <p>Regroupez instructions, scripts et documentation de référence dans le format ouvert Agent Skills (<code>SKILL.md</code>), afin qu&rsquo;un agent ne charge une capacité que lorsqu&rsquo;une tâche en a besoin. Une convention en projet permet aussi aux sites de lister leurs skills à l&rsquo;adresse <code>/.well-known/agent-skills/index.json</code>.</p>
 
         <h3>OpenAPI</h3>
         <p>Fournissez des spécifications lisibles par machine décrivant les points d&rsquo;accès API, paramètres, requêtes et réponses.</p>
@@ -170,6 +180,9 @@
 
         <h3>API SaaS &amp; systèmes métier</h3>
         <p>Connectez les actions des agents directement aux systèmes existants de réservation, CRM, commerce, paiement, support ou autres plateformes opérationnelles.</p>
+
+        <h3>Plugins, SDK &amp; CLI pour agents</h3>
+        <p>Distribuez vos capacités directement dans les outils qu&rsquo;utilisent les développeurs et leurs agents : plugins pour Claude Code, Codex et Gemini CLI, SDK clients et outils en ligne de commande. Pertinent surtout pour les entreprises qui s&rsquo;adressent à des développeurs.</p>
 
         <p><b>Patterns d&rsquo;ingénierie :</b> actions appelables &middot; paramètres lisibles par machine &middot; validation des entrées &middot; réponses JSON structurées &middot; erreurs lisibles par machine &middot; codes de statut HTTP &middot; étapes de confirmation explicites &middot; identifiants de requête &middot; nouvelles tentatives sûres</p>
       </section>
@@ -330,6 +343,30 @@
         <p>Reliez l&rsquo;usage machine payant aux événements commerciaux réels.</p>
 
         <p><b>Patterns d&rsquo;ingénierie :</b> attribution d&rsquo;agent &middot; identifiants de requête &middot; identifiants de transaction &middot; identifiants de référence externes &middot; logs structurés &middot; transitions d&rsquo;état &middot; journalisation d&rsquo;événements côté serveur &middot; mesure d&rsquo;usage &middot; attribution de conversion &middot; attribution de revenus &middot; surveillance des échecs &middot; pistes d&rsquo;audit &middot; journalisation respectueuse de la vie privée</p>
+      </section>
+
+      <section class="section" id="emerging-standards">
+        <h2>Standards émergents que nous suivons</h2>
+        <p><b>Les standards pour agents évoluent vite. Ceux qui suivent en sont à un stade précoce : spécifications en projet, annonces récentes ou conventions encore peu adoptées.</b></p>
+        <p>Nous les suivons, les évaluons au regard des besoins de nos clients et ne les recommandons qu&rsquo;une fois l&rsquo;écosystème prêt. État en décembre 2026.</p>
+
+        <h3><a href="https://agenticresourcediscovery.org/spec/">ARD — Agentic Resource Discovery</a></h3>
+        <p>Une spécification ouverte pour lister les capacités IA d&rsquo;un site (serveurs MCP, agents A2A, skills et API) dans un manifeste unique sous <code>/.well-known/</code>. Des registres indexent ces manifestes pour que les agents puissent choisir le bon outil avant de l&rsquo;appeler. Un projet au stade de proposition, développé par Microsoft, Google, GitHub, Hugging Face, Salesforce, Snowflake et d&rsquo;autres.</p>
+
+        <h3><a href="https://github.com/Agent-Card/ai-catalog">AI Catalog</a></h3>
+        <p>Le format de catalogue sur lequel repose ARD : un fichier <code>/.well-known/ai-catalog.json</code> dont chaque entrée renvoie aux métadonnées propres d&rsquo;une capacité, comme une Agent Card ou une MCP Server Card. En projet ; adoption encore minime.</p>
+
+        <h3><a href="https://github.com/workos/auth.md">auth.md</a></h3>
+        <p>Un protocole ouvert de WorkOS qui permet à un agent IA de s&rsquo;enregistrer auprès d&rsquo;un service et d&rsquo;obtenir des identifiants OAuth pour le compte d&rsquo;un utilisateur, en suivant les instructions d&rsquo;un fichier Markdown publié par le service. Fondé sur les standards OAuth existants, publié en 2026, et non normalisé par l&rsquo;IETF.</p>
+
+        <h3><a href="https://sierra.ai/blog/introducing-personal-agent-protocol">PAP — Personal Agent Protocol</a></h3>
+        <p>Un protocole de Sierra et Meta qui définit comment l&rsquo;agent IA personnel d&rsquo;une personne s&rsquo;identifie auprès d&rsquo;une entreprise, ouvre une session et prouve ce que l&rsquo;utilisateur l&rsquo;a autorisé à faire. Annoncé en octobre 2026 avec des partenaires dont Shopify, Stripe et Walmart ; aucun déploiement en production n&rsquo;est encore confirmé.</p>
+
+        <h3><a href="https://github.com/nlweb-ai/NLWeb">NLWeb</a> &amp; <a href="https://github.com/nlweb-ai/website/blob/main/SCHEMA_SPEC.md">Schema Feeds</a></h3>
+        <p>NLWeb transforme les données schema.org d&rsquo;un site en interface de requête en langage naturel, qui fonctionne aussi comme serveur MCP. Les Schema Feeds publient ces données en masse au format JSON Lines, pour éviter aux consommateurs d&rsquo;explorer chaque page. Pertinent surtout pour les grands catalogues de contenus ou de produits ; les déploiements réels restent rares.</p>
+
+        <h3>pricing.md</h3>
+        <p>Une convention qui consiste à publier une version Markdown de la page de tarifs à l&rsquo;adresse <code>/pricing.md</code>, pour que les agents lisent les prix sans interpréter des widgets de tarification interactifs. Utilisée par plusieurs éditeurs SaaS ; rien n&rsquo;indique encore que les agents la recherchent systématiquement.</p>
       </section>
 
       <section class="section">
