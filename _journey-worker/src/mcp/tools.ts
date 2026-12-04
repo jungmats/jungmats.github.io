@@ -54,8 +54,9 @@ const HUMAN_PRESENT: FieldSchema = {
   description: "True if your user is present right now. This step is only accepted while they are.",
 };
 
-function hints(title: string, readOnly: boolean, idempotent: boolean) {
-  return { title, readOnlyHint: readOnly, destructiveHint: false, idempotentHint: idempotent, openWorldHint: false };
+/** destructive: the call ends or undoes something and can't be reversed (cancel). Agents ask the user first. */
+function hints(title: string, readOnly: boolean, idempotent: boolean, destructive = false) {
+  return { title, readOnlyHint: readOnly, destructiveHint: destructive, idempotentHint: idempotent, openWorldHint: false };
 }
 
 /** journey_id first, then the given object's properties. */
@@ -102,7 +103,7 @@ function toolsOf(def: JourneyDefinition): Array<[Tool, ToolRoute]> {
     title: `Cancel: ${def.title}`,
     description: `Ends a "${def.title}" journey before its last step, with the reason why. Knowing why helps the site most.`,
     inputSchema: withJourneyId(cancelSchema(def)),
-    annotations: hints(`Cancel: ${def.title}`, false, false),
+    annotations: hints(`Cancel: ${def.title}`, false, true, true),
   }, { op: "cancel", definition: def.id }]);
   return out;
 }

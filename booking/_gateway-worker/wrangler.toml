@@ -7,6 +7,21 @@ main = "src/index.js"
 compatibility_date = "2026-08-01"
 workers_dev = true
 
+# Two discovery files of the main site, served by this Worker so they get the
+# media types their specs require (GitHub Pages can't set them for files
+# without an extension). Only these exact paths; the rest of eleviq.solutions
+# stays on GitHub Pages. Content comes from the repo's /.well-known/ folder.
+routes = [
+  { pattern = "eleviq.solutions/.well-known/api-catalog", zone_name = "eleviq.solutions" },
+  { pattern = "eleviq.solutions/.well-known/http-message-signatures-directory", zone_name = "eleviq.solutions" },
+]
+
+# Bundle the extension-less /.well-known/ files as text modules.
+[[rules]]
+type = "Text"
+globs = ["**/api-catalog", "**/http-message-signatures-directory"]
+fallthrough = true
+
 # Worker logs in the Cloudflare dashboard — this is the funnel-evidence
 # source for the validation report (agent requests → bookings).
 [observability]

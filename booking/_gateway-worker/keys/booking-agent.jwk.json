@@ -2,7 +2,10 @@
   "kty": "OKP",
   "crv": "Ed25519",
   "alg": "EdDSA",
-  "kid": "eleviq-booking-gateway-demo-key",
+  "kid": "ZS5x0xgA138190jV6kwhEWHuE4jdF35tQoG-iN45Q2U",
+  "use": "sig",
+  "nbf": 1796342400,
+  "exp": 1827878400,
   "x": "toYUUG2EmodgOOVqtLejnaBwiI0X2Sg-lG6ATj_uyjM",
   "d": "0fxGfQIpmC4VON8O2HXeFVKdY9kCgQ0hF0sZllsWT9Q"
 }

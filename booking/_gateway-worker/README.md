@@ -40,6 +40,42 @@ node sign-request.mjs --url https://eleviq-booking-gateway.gateway-worker.worker
 
 (script + usage in this directory — see `sign-request.mjs`).
 
+### Key validity and rotation
+
+**The demo key expires on 4 December 2027** (`exp` 1827878400; valid from
+`nbf` 1796342400 = 4 December 2026). After that, verifiers stop trusting
+it. The `kid` is the key's RFC 7638 thumbprint, which is the `keyid` that
+`web-bot-auth` puts in every signature.
+
+To rotate (do it a few weeks before expiry):
+
+1. Generate a new Ed25519 key pair as a JWK, and give it `kid` = its
+   thumbprint, `use: "sig"`, `nbf` = now and `exp` = one year later (seconds).
+2. Publish the public part **next to** the old key in
+   `/.well-known/http-message-signatures-directory` (repo root), so both are
+   valid during the overlap.
+3. Replace `keys/booking-agent.jwk.json` with the new key (it's what
+   `verify.js` checks locally and what `sign-request.mjs` signs with), deploy,
+   and run the signing test above.
+4. After the old key's `exp`, remove it from the directory.
+
+## Site discovery files (`/.well-known/` on eleviq.solutions)
+
+GitHub Pages serves files without an extension as
+`application/octet-stream`, and agents that check the media type ignore
+them. So this Worker is routed on exactly two paths of eleviq.solutions (see
+`routes` in `wrangler.toml`) and serves them with the media types their
+specs require:
+
+| Path | Content-Type |
+|---|---|
+| `/.well-known/api-catalog` | `application/linkset+json` (RFC 9727) |
+| `/.well-known/http-message-signatures-directory` | `application/http-message-signatures-directory+json` |
+
+The content is bundled from the repo's `/.well-known/` files at deploy time,
+so **after editing either file, redeploy this Worker**. A change pushed to
+GitHub Pages alone won't be served.
+
 ## Deploy
 
 ```bash

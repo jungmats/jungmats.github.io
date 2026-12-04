@@ -22,6 +22,26 @@
  * additively — it never blocks a request, only enriches attribution.
  */
 import { checkSignedAgent, signedAgentLabel } from './verify.js';
+// The site's committed /.well-known/ files, bundled as text (see [[rules]] in
+// wrangler.toml). GitHub Pages serves extension-less files as
+// application/octet-stream, so the Worker serves these two on eleviq.solutions
+// with the media types their specs require. The repo files stay the source.
+import apiCatalog from '../../../.well-known/api-catalog';
+import signaturesDirectory from '../../../.well-known/http-message-signatures-directory';
+
+const SITE_HOST = 'eleviq.solutions';
+const WELL_KNOWN = {
+  // RFC 9727
+  '/.well-known/api-catalog': {
+    body: apiCatalog,
+    type: 'application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"',
+  },
+  // draft-meunier-http-message-signatures-directory (Web Bot Auth)
+  '/.well-known/http-message-signatures-directory': {
+    body: signaturesDirectory,
+    type: 'application/http-message-signatures-directory+json',
+  },
+};
 
 const APPS_SCRIPT_URL =
   'https://script.google.com/macros/s/AKfycbyH4RMe-lfQrzbEmCRzDufaOzpUaYpmTTr1Ghn2AfpbCuijNYLUS1_2KJJIPwc2ycFMvQ/exec';
@@ -58,6 +78,17 @@ export default {
 
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
+    }
+
+    // Site discovery files (routed from eleviq.solutions, see wrangler.toml).
+    const wellKnown = url.hostname === SITE_HOST && WELL_KNOWN[path];
+    if (wellKnown) {
+      if (request.method !== 'GET' && request.method !== 'HEAD') {
+        return json({ error: 'method_not_allowed', hint: 'Use GET.' }, 405, { Allow: 'GET, HEAD, OPTIONS' });
+      }
+      return new Response(request.method === 'HEAD' ? null : wellKnown.body, {
+        headers: { 'Content-Type': wellKnown.type, 'Cache-Control': 'public, max-age=3600', ...CORS_HEADERS },
+      });
     }
 
     // Rate limiting, keyed per client IP: stricter for booking attempts.
@@ -306,6 +337,7 @@ const MCP_TOOLS = [
   {
     name: 'list_slots',
     title: 'List bookable call slots',
+    annotations: { title: 'List bookable call slots', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     description:
       'List the bookable slots for a free 30-minute intro call with Matthias Jung of ElevIQ Solutions. Slots with "taken": true are no longer available.',
     inputSchema: {
@@ -318,6 +350,7 @@ const MCP_TOOLS = [
   {
     name: 'book_slot',
     title: 'Book a call slot',
+    annotations: { title: 'Book a call slot', readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     description:
       'Book a free 30-minute intro call with ElevIQ Solutions. Requires a slot id from list_slots plus the name and email of the person the call is for; a confirmation email is sent to that address. Ask the user for consent before booking on their behalf. Set "via" to your agent or product name so the booking is attributed correctly.',
     inputSchema: {
@@ -336,6 +369,7 @@ const MCP_TOOLS = [
   {
     name: 'join_waitlist',
     title: 'Join the waitlist',
+    annotations: { title: 'Join the waitlist', readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     description:
       'Join the ElevIQ waitlist when no free call slots are available. Matthias will reach out by email as soon as a new slot opens. Ask the user for consent before signing them up. Set "via" to your agent or product name so the signup is attributed correctly.',
     inputSchema: {
