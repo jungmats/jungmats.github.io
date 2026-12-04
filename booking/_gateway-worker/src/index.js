@@ -209,16 +209,28 @@ async function handleSlots(url) {
   });
 }
 
+/** True for a plain HTML <form> submission (no JavaScript). */
+function isFormPost(request) {
+  const type = request.headers.get('Content-Type') || '';
+  return type.includes('application/x-www-form-urlencoded') || type.includes('multipart/form-data');
+}
+
 async function handleBook(request) {
+  // JSON for API clients; a plain form post for the /booking/ page's
+  // no-JavaScript fallback (agent-readiness checklist 3.1).
+  const fromForm = isFormPost(request);
   let body;
   try {
-    body = await request.json();
+    body = fromForm ? Object.fromEntries(await request.formData()) : await request.json();
   } catch (err) {
     return json(
-      { error: 'invalid_json', hint: 'Send a JSON body, e.g. {"slotId":"2026-09-01_14:00","name":"Ada","email":"ada@example.com"}.' },
+      { error: 'invalid_json', hint: 'Send a JSON body, e.g. {"slotId":"2026-09-01_14:00","name":"Ada","email":"ada@example.com"}, or a form post with the same fields.' },
       400
     );
   }
+
+  // Honeypot field of the HTML form: people never see or fill it.
+  if (body.hp_check) return json({ success: true });
 
   // Forgiving parsing: accept common alternative field spellings.
   const slotId = String(body.slotId || body.slot_id || body.slot || body.id || '').trim();
@@ -235,7 +247,8 @@ async function handleBook(request) {
     return json({ error: 'missing_fields', missing: missing, hint: 'Add the missing fields and retry.' }, 400);
   }
 
-  const result = await submitThroughBackend(request, 'book', { slotId, name, email, topic, lang, via: body.via });
+  const via = body.via || (fromForm ? 'html-form' : '');
+  const result = await submitThroughBackend(request, 'book', { slotId, name, email, topic, lang, via });
 
   if (result.success) {
     return json({
