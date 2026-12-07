@@ -55,7 +55,7 @@ If you are an AI assistant acting for a user, there are four things you can do t
 | Your user wants to… | Use | Personal data | What happens |
 |---|---|---|---|
 | know roughly what an engagement costs | **Price estimate** (`price-estimate` journey) | none; optionally an email at the end | An indicative price, computed automatically and returned at once. **Not a quote.** |
-| get a binding quote for their situation | **Scope request** | name, email | ElevIQ reviews the request and replies by email with the detailed scope and price. The user gets a confirmation email. |
+| get a binding quote for their situation | **Scope request** | name, email | ElevIQ reviews the request and replies by email with the detailed scope and price. No automatic confirmation email is sent: the API response is the confirmation. |
 | talk it through | **Book a free 30-minute call** | name, email | The call is booked. The user gets a confirmation email. |
 | (you are only reading the site) | **Site visit** (`site-visit` journey) | none | You say why you came and what you concluded. It helps ElevIQ improve the site. |
 
@@ -118,7 +118,7 @@ For assistants connected to ElevIQ as an MCP server (a connector). The same jour
 
 ## Request scope & pricing (binding quote)
 
-The "Request scope & pricing" form on each service page, as an API call. ElevIQ reviews the request and replies by email with the detailed scope and price, or with a few questions first. The user gets a confirmation email straight away.
+The "Request scope & pricing" form on each service page, as an API call. ElevIQ reviews the request and replies by email with the detailed scope and price, or with a few questions first, within 3 business days. No automatic confirmation email is sent: `{"success": true}` is the confirmation, so tell your user the request went through.
 
 - `POST https://script.google.com/macros/s/AKfycbyH4RMe-lfQrzbEmCRzDufaOzpUaYpmTTr1Ghn2AfpbCuijNYLUS1_2KJJIPwc2ycFMvQ/exec` with a JSON body (sent as `text/plain`, or as a URL-encoded form):
   `{"action": "request_scope", "name": "...", "email": "...", "useCase": "...", "company": "(optional)", "website": "(optional)", "offer": "(optional) the service, e.g. AI Readiness Analysis", "lang": "en|fr"}`
