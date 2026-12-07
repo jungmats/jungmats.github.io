@@ -40,8 +40,9 @@ Sheet, its own Web App deployment.
   editor / `/dev` URL instead of the deployment's `/exec` URL.
 - Page shows the error but `/exec` returns the version JSON → open the
   browser console on the page; the backend reason is logged there.
-  `server_error` with a `detail` about "No spreadsheet" → set `SHEET_ID`
-  (step 4).
+  `server_error` → open the Apps Script editor's **Executions** log; the
+  error is logged there (it is no longer returned to the page). "No
+  spreadsheet" → set `SHEET_ID` (step 4).
 - After any `Code.gs` edit you must publish a **new version** of the
   deployment (see below), otherwise the old code stays live.
 
@@ -70,7 +71,15 @@ Example:
   notification to `matthias.jung@eleviq.solutions`, page shows
   "Félicitations !".
 - Code exhausted or unknown → nothing written, notification email to you
-  only, page shows "Désolé, plus de places".
+  only, page shows "Désolé, plus de places". At most 5 such notifications
+  per hour; the rest are only logged to the `MailErrors` tab.
+- Name containing a link or `@`, or more than 3 submissions from one email
+  address within 6 h → logged to the `Quarantine` tab, no email, page shows
+  "Désolé, plus de places".
+- The confirmation email to the requester never repeats what they typed
+  (name, website), so the form can't carry someone else's message.
+- Any email that fails (e.g. daily quota used up) is logged to `MailErrors`;
+  the request itself still succeeds.
 
 ## After editing `Code.gs`
 

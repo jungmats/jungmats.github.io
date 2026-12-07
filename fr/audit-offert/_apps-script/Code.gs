@@ -27,6 +27,19 @@
  *                  NOTIFY_EMAIL, and the page shows "Désolé, plus de places".
  *                  An unknown / mistyped code is treated the same way.
  *
+ * Abuse protection (the booking backend's scope form was used as a spam
+ * relay in Dec 2026, so the same safeguards apply here):
+ *   - The requester email never repeats what they typed (name, website).
+ *   - A name containing a link or "@", or more than ADDRESS_CAP submissions
+ *     from one address in 6 h, goes to a "Quarantine" tab
+ *     (Timestamp | Reason | Name | Email | Website | Code), no email is sent
+ *     and the page shows "plus de places".
+ *   - "No slot" notifications to NOTIFY_EMAIL are capped at NO_SLOT_PER_HOUR;
+ *     beyond that they are only logged.
+ *   - Every email goes through sendMail(): a failure (e.g. daily quota used
+ *     up) is logged to a "MailErrors" tab (Timestamp | To | Subject | Error)
+ *     instead of failing the request.
+ *
  * The signature used in the requester email can be overridden without a
  * redeploy via a Script Property SIGNATURE_FR (literal "\n" becomes a real
  * newline). Otherwise DEFAULT_SIGNATURE_FR is used.
@@ -37,7 +50,7 @@ const SENDER_NAME = 'Matthias — ElevIQ';
 const SHEET_NAME = 'FreeAudits';
 
 // Bump with each code change so a plain GET tells you which version is live.
-const CODE_VERSION = '2026-09-03-audit-offert-v2';
+const CODE_VERSION = '2026-12-07-anti-relay';
 
 const DEFAULT_SIGNATURE_FR = 'Matthias Jung, Fondateur & CTO\n' +
   'Eleviq\n' +
@@ -110,6 +123,16 @@ function doPost(e) {
     return jsonResponse({ success: false, reason: 'invalid_input' });
   }
 
+  const suspect = LINK_IN_NAME.test(name) ? 'link_in_name' : (isRepeatAddress(email) ? 'repeat_address' : '');
+  if (suspect) {
+    try {
+      quarantine(getSpreadsheet(), suspect, name, email, website, code);
+    } catch (err) {
+      console.error('Quarantine failed', err);
+    }
+    return jsonResponse({ success: true, claimed: false });
+  }
+
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
@@ -136,14 +159,15 @@ function doPost(e) {
     sendNoSlotEmail(name, email, website, code);
     return jsonResponse({ success: true, claimed: false });
   } catch (err) {
-    return jsonResponse({ success: false, reason: 'server_error', detail: String(err) });
+    console.error('doPost failed', err);
+    return jsonResponse({ success: false, reason: 'server_error' });
   } finally {
     lock.releaseLock();
   }
 }
 
 function sendClaimEmails(name, email, website, code, campaign) {
-  MailApp.sendEmail({
+  sendMail({
     to: NOTIFY_EMAIL,
     name: SENDER_NAME,
     subject: 'Audit offert réclamé : ' + name,
@@ -156,14 +180,13 @@ function sendClaimEmails(name, email, website, code, campaign) {
       'La ligne correspondante dans l\'onglet FreeAudits a été remplie.'
   });
 
-  MailApp.sendEmail({
+  sendMail({
     to: email,
     name: SENDER_NAME,
     subject: 'ElevIQ — votre audit de préparation aux agents IA est confirmé',
-    body: 'Bonjour ' + name + ',\n\n' +
+    body: 'Bonjour,\n\n' +
       'C\'est confirmé : vous faites partie des personnes qui bénéficient d\'un audit ' +
       'technique de préparation aux agents IA offert par ElevIQ.\n\n' +
-      'Site web transmis : ' + website + '\n\n' +
       'Prochaine étape : je vais examiner votre site et revenir vers vous par email sous ' +
       '3 jours ouvrés, soit avec le rapport d\'audit technique et la marche à suivre, soit ' +
       'avec quelques questions de cadrage.\n\n' +
@@ -174,7 +197,12 @@ function sendClaimEmails(name, email, website, code, campaign) {
 }
 
 function sendNoSlotEmail(name, email, website, code) {
-  MailApp.sendEmail({
+  if (!underNoSlotCap()) {
+    logMailError({ to: NOTIFY_EMAIL, subject: 'Audit offert — sans place : ' + name + ' <' + email + '>, code ' + code },
+      'skipped: no-slot cap');
+    return;
+  }
+  sendMail({
     to: NOTIFY_EMAIL,
     name: SENDER_NAME,
     subject: 'Audit offert — demande sans place disponible : ' + name,
@@ -187,4 +215,59 @@ function sendNoSlotEmail(name, email, website, code) {
       'Rien n\'a été écrit dans l\'onglet FreeAudits. À vous de voir si vous ' +
       'souhaitez recontacter cette personne ou ajouter une place pour ce code.'
   });
+}
+
+// Abuse protection helpers (see the header comment).
+const LINK_IN_NAME = /https?:|:\/\/|www\.|@/i;
+const ADDRESS_CAP = 3;
+const ADDRESS_WINDOW_SECONDS = 6 * 60 * 60;
+const NO_SLOT_PER_HOUR = 5;
+
+// Sends one email; never throws. Failures are logged to MailErrors.
+function sendMail(options) {
+  try {
+    MailApp.sendEmail(options);
+  } catch (err) {
+    logMailError(options, String(err && err.message || err));
+  }
+}
+
+function logMailError(options, error) {
+  try {
+    const ss = getSpreadsheet();
+    let sheet = ss.getSheetByName('MailErrors');
+    if (!sheet) {
+      sheet = ss.insertSheet('MailErrors');
+      sheet.appendRow(['Timestamp', 'To', 'Subject', 'Error']);
+    }
+    sheet.appendRow([new Date(), options.to, options.subject, error]);
+  } catch (logErr) {
+    console.error('Mail error could not be logged', error, logErr);
+  }
+}
+
+function quarantine(ss, reason, name, email, website, code) {
+  let sheet = ss.getSheetByName('Quarantine');
+  if (!sheet) {
+    sheet = ss.insertSheet('Quarantine');
+    sheet.appendRow(['Timestamp', 'Reason', 'Name', 'Email', 'Website', 'Code']);
+  }
+  sheet.appendRow([new Date(), reason, name, email, website, code]);
+}
+
+// Counters live in CacheService (max lifetime 6 h, approximate).
+function isRepeatAddress(email) {
+  const cache = CacheService.getScriptCache();
+  const key = 'addr:' + email.toLowerCase();
+  const n = parseInt(cache.get(key) || '0', 10) + 1;
+  cache.put(key, String(n), ADDRESS_WINDOW_SECONDS);
+  return n > ADDRESS_CAP;
+}
+
+function underNoSlotCap() {
+  const cache = CacheService.getScriptCache();
+  const key = 'noslot:' + Utilities.formatDate(new Date(), 'UTC', 'yyyyMMddHH');
+  const n = parseInt(cache.get(key) || '0', 10) + 1;
+  cache.put(key, String(n), 3600);
+  return n <= NO_SLOT_PER_HOUR;
 }
