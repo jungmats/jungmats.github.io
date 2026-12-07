@@ -13,6 +13,13 @@
  * Waitlist tab columns (appended by this script):
  *   Timestamp | Name | Email | Topic | Via | Agent UA | Verified Bot
  * ScopeRequests tab columns (appended by this script): Timestamp | Name | Company | Email | Website | Use Case | Offer | Lang
+ * Quarantine tab (created on first use): Timestamp | Action | Reason | Name | Company | Email | Website | Text | Offer | Lang
+ *   Submissions that look like spam land here instead, and no email is sent
+ *   for them. See spamReason().
+ *
+ * Confirmation emails to the submitter never repeat what they typed (name,
+ * topic, use case, attribution): the form was abused as a spam relay, with
+ * the lure in the name field and the victim's address in the email field.
  *
  * A slot's ID is Date_Time, e.g. "2025-09-23_14:00". One booking per slot.
  *
@@ -55,7 +62,7 @@ function getSignature(lang) {
 
 // Bump this string with each code change. Lets anyone confirm which version
 // is actually live via a plain GET, without touching the Sheet or sending mail.
-const CODE_VERSION = '2026-09-18-signed-agent-attribution';
+const CODE_VERSION = '2026-12-07-anti-relay';
 
 // Length caps for user-supplied text (it ends up in the sheet and in
 // emails). Applied here as well as in the gateway, so direct callers
@@ -207,6 +214,11 @@ function bookSlot(ss, body, lang) {
   if (!name || !email || !slotId || !isValidEmail(email)) {
     return { success: false, reason: 'invalid_input' };
   }
+  const bookSpam = spamReason({ name: name, email: email, text: topic });
+  if (bookSpam) {
+    quarantine(ss, 'book', bookSpam, { name: name, email: email, text: topic }, lang);
+    return { success: false, reason: 'invalid_input' };
+  }
 
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
@@ -248,6 +260,11 @@ function addToWaitlist(ss, body, lang) {
   if (!name || !email || !isValidEmail(email)) {
     return { success: false, reason: 'invalid_input' };
   }
+  const waitSpam = spamReason({ name: name, email: email, text: topic });
+  if (waitSpam) {
+    quarantine(ss, 'waitlist', waitSpam, { name: name, email: email, text: topic }, lang);
+    return { success: true };
+  }
 
   ss.getSheetByName('Waitlist').appendRow([new Date(), name, email, topic, via, agentUa, agentVerified, signedAgent]);
 
@@ -264,7 +281,7 @@ function addToWaitlist(ss, body, lang) {
       to: email,
       name: SENDER_NAME,
       subject: 'ElevIQ — you\'re on the waitlist',
-      body: 'Hi ' + name + ',\n\n' +
+      body: 'Hi,\n\n' +
         'Thanks for your interest! All free slots are full right now, ' +
         'but I\'ve added you to the waitlist and will reach out as soon as a new slot opens up.\n\n' +
         'Talk soon,\n' + getSignature('en')
@@ -282,7 +299,7 @@ function addToWaitlist(ss, body, lang) {
       to: email,
       name: SENDER_NAME,
       subject: 'ElevIQ — vous êtes sur la liste d\'attente',
-      body: 'Bonjour ' + name + ',\n\n' +
+      body: 'Bonjour,\n\n' +
         'Merci pour votre intérêt ! Tous les créneaux gratuits sont complets pour le moment, ' +
         'mais je vous ai ajouté(e) à la liste d\'attente et je vous recontacterai dès qu\'un nouveau créneau se libère.\n\n' +
         'À très bientôt,\n' + getSignature('fr')
@@ -302,6 +319,13 @@ function requestScope(ss, body, lang) {
 
   if (!name || !email || !useCase || !isValidEmail(email)) {
     return { success: false, reason: 'invalid_input' };
+  }
+  const fields = { name: name, company: company, email: email, website: website, text: useCase, offer: offer, minTextLength: 10 };
+  const scopeSpam = spamReason(fields);
+  if (scopeSpam) {
+    // Silent success: the bot learns nothing; the request is kept for review.
+    quarantine(ss, 'request_scope', scopeSpam, fields, lang);
+    return { success: true };
   }
 
   getOrCreateScopeRequestsSheet(ss).appendRow(
@@ -341,7 +365,7 @@ function sendScopeRequestEmails(name, company, email, website, useCase, offer, l
       to: email,
       name: SENDER_NAME,
       subject: 'ElevIQ — got your request',
-      body: 'Hi ' + name + ',\n\n' +
+      body: 'Hi,\n\n' +
         'Thank you for your interest in our services and for providing details. I\'ll take a look and follow up by email within 3 business days ' +
         '— either with the detailed scope and pricing, or a couple of questions first.\n\n' +
         'Talk soon,\n' + getSignature('en')
@@ -351,7 +375,7 @@ function sendScopeRequestEmails(name, company, email, website, useCase, offer, l
       to: email,
       name: SENDER_NAME,
       subject: 'ElevIQ — votre demande est bien reçue',
-      body: 'Bonjour ' + name + ',\n\n' +
+      body: 'Bonjour,\n\n' +
         'Merci pour votre intérêt pour nos services et pour ces informations. Je vais regarder ça et revenir vers vous par email sous 3 jours ouvrés ' +
         '— avec le périmètre détaillé et le tarif, ou quelques questions au préalable.\n\n' +
         'À bientôt,\n' + getSignature('fr')
@@ -392,11 +416,9 @@ function sendBookingEmails(slot, name, email, topic, lang, viaLabel) {
       to: email,
       name: SENDER_NAME,
       subject: 'Your ElevIQ slot is confirmed — ' + slot.label,
-      body: 'Hi ' + name + ',\n\n' +
+      body: 'Hi,\n\n' +
         'Your free 30-minute slot with Matthias (ElevIQ) is confirmed:\n\n' +
         slot.label + '\n\n' +
-        (topic ? 'Topic you shared: ' + topic + '\n\n' : '') +
-        'Booked via: ' + viaLabel + '\n\n' +
         'I\'ll send connection details ahead of the call. ' +
         'If you need to cancel or reschedule, just reply to this email.\n\n' +
         'Talk soon,\n' + getSignature('en')
@@ -414,16 +436,42 @@ function sendBookingEmails(slot, name, email, topic, lang, viaLabel) {
       to: email,
       name: SENDER_NAME,
       subject: 'Confirmation de votre créneau ElevIQ — ' + slot.label,
-      body: 'Bonjour ' + name + ',\n\n' +
+      body: 'Bonjour,\n\n' +
         'Votre créneau gratuit de 30 minutes avec Matthias (ElevIQ) est confirmé :\n\n' +
         slot.label + '\n\n' +
-        (topic ? 'Sujet indiqué : ' + topic + '\n\n' : '') +
-        'Réservé via : ' + viaLabel + '\n\n' +
         'Je vous enverrai les détails de connexion avant le rendez-vous. ' +
         'Si vous devez annuler ou déplacer ce créneau, répondez simplement à cet email.\n\n' +
         'À bientôt,\n' + getSignature('fr')
     });
   }
+}
+
+// Spam checks. Returns a short reason when a submission looks like spam,
+// or '' when it looks fine. Kept narrow so real requests never trip it.
+const LINK_IN_NAME = /https?:|:\/\/|www\.|@/i;
+const SHORTENERS = /\b(share\.google|bit\.ly|tinyurl\.com|t\.me|goo\.gl|cutt\.ly|rb\.gy|is\.gd|t\.co)\//i;
+const WEBSITE_FORMAT = /^(https?:\/\/)?[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}(:\d+)?(\/\S*)?$/i;
+
+function spamReason(f) {
+  if (LINK_IN_NAME.test(f.name)) return 'link_in_name';
+  if (f.company && LINK_IN_NAME.test(f.company)) return 'link_in_company';
+  if (f.website && !WEBSITE_FORMAT.test(f.website)) return 'bad_website';
+  if (f.text && SHORTENERS.test(f.text)) return 'shortener_link';
+  const n = f.name.toLowerCase();
+  if ([f.company, f.website, f.text].some(function (v) { return v && v.toLowerCase() === n; })) {
+    return 'repeated_fields';
+  }
+  if (f.minTextLength && f.text.length < f.minTextLength) return 'text_too_short';
+  return '';
+}
+
+function quarantine(ss, action, reason, f, lang) {
+  let sheet = ss.getSheetByName('Quarantine');
+  if (!sheet) {
+    sheet = ss.insertSheet('Quarantine');
+    sheet.appendRow(['Timestamp', 'Action', 'Reason', 'Name', 'Company', 'Email', 'Website', 'Text', 'Offer', 'Lang']);
+  }
+  sheet.appendRow([new Date(), action, reason, f.name, f.company || '', f.email, f.website || '', f.text || '', f.offer || '', lang]);
 }
 
 function isValidEmail(email) {
