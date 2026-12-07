@@ -11,6 +11,23 @@
   <link rel="icon" type="image/png" sizes="16x16" href="/eleviq-favicon-16.png">
   <link rel="describedby" href="/llms.txt" type="text/plain" title="AI agent instructions">
   <link rel="sitemap" href="/sitemap.xml" type="application/xml">
+  <style>
+    .not-found-intro {
+      display: flex;
+      align-items: flex-end;
+      gap: 1.5rem;
+    }
+    .not-found-intro img.kite {
+      flex: none;
+      width: auto;
+      height: 160px;
+      border-radius: 0;
+    }
+    @media (max-width: 520px) {
+      .not-found-intro { flex-direction: column; align-items: center; text-align: center; }
+      .not-found-intro img.kite { height: 120px; }
+    }
+  </style>
 </head>
 <body>
 
@@ -22,8 +39,13 @@
   <div class="container">
     <main>
       <section class="section">
-        <h1 class="page-title">Page not found (404)</h1>
-        <p>The page you requested does not exist on eleviq.solutions. It may have moved, or the address may contain a typo.</p>
+        <div class="not-found-intro">
+          <img class="kite" src="/images/kite-robot.webp" alt="Kite, the ElevIQ robot" width="89" height="160">
+          <div>
+            <h1 class="page-title">Page not found (404)</h1>
+            <p>Kite looked everywhere, but the page you requested does not exist on eleviq.solutions. It may have moved, or the address may contain a typo.</p>
+          </div>
+        </div>
         <ul>
           <li><a href="/">Home</a></li>
           <li><a href="/services/ai-agent-readiness.html">AI Readiness Analysis</a></li>
@@ -37,7 +59,7 @@
 
       <section class="section" lang="fr">
         <h2>Page introuvable (404)</h2>
-        <p>La page demandée n’existe pas sur eleviq.solutions. Elle a peut-être été déplacée, ou l’adresse contient une faute de frappe.</p>
+        <p>Kite a cherché partout, mais la page demandée n’existe pas sur eleviq.solutions. Elle a peut-être été déplacée, ou l’adresse contient une faute de frappe.</p>
         <ul>
           <li><a href="/fr/">Accueil</a></li>
           <li><a href="/fr/services/ai-agent-readiness.html">Analyse de préparation IA</a></li>
