@@ -17,6 +17,19 @@
  *   Submissions that look like spam land here instead, and no email is sent
  *   for them. See spamReason().
  *
+ * MailErrors tab (created on first use): Timestamp | To | Subject | Error
+ *   An email that fails (e.g. daily MailApp quota used up) is logged here
+ *   instead of failing the request: the row is already saved, so the
+ *   visitor still gets success and you follow up by hand.
+ *
+ * Volume brake (see checkVolume): at most ADDRESS_CAP accepted submissions
+ * per email address per 6 hours, and above BRAKE_PER_HOUR accepted
+ * submissions in a clock hour (Script Property, default 10) no email is
+ * sent — each skipped email is logged to MailErrors and one alert goes to
+ * NOTIFY_EMAIL per hour. Rows are still saved.
+ *
+ * Scope requests send no confirmation to the submitter at all.
+ *
  * Confirmation emails to the submitter never repeat what they typed (name,
  * topic, use case, attribution): the form was abused as a spam relay, with
  * the lure in the name field and the victim's address in the email field.
@@ -62,7 +75,7 @@ function getSignature(lang) {
 
 // Bump this string with each code change. Lets anyone confirm which version
 // is actually live via a plain GET, without touching the Sheet or sending mail.
-const CODE_VERSION = '2026-12-07-anti-relay';
+const CODE_VERSION = '2026-12-07-volume-brake';
 
 // Length caps for user-supplied text (it ends up in the sheet and in
 // emails). Applied here as well as in the gateway, so direct callers
@@ -219,6 +232,10 @@ function bookSlot(ss, body, lang) {
     quarantine(ss, 'book', bookSpam, { name: name, email: email, text: topic }, lang);
     return { success: false, reason: 'invalid_input' };
   }
+  if (checkVolume(email)) {
+    quarantine(ss, 'book', 'repeat_address', { name: name, email: email, text: topic }, lang);
+    return { success: false, reason: 'too_many_requests' };
+  }
 
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
@@ -265,11 +282,15 @@ function addToWaitlist(ss, body, lang) {
     quarantine(ss, 'waitlist', waitSpam, { name: name, email: email, text: topic }, lang);
     return { success: true };
   }
+  if (checkVolume(email)) {
+    quarantine(ss, 'waitlist', 'repeat_address', { name: name, email: email, text: topic }, lang);
+    return { success: true };
+  }
 
   ss.getSheetByName('Waitlist').appendRow([new Date(), name, email, topic, via, agentUa, agentVerified, signedAgent]);
 
   if (lang === 'en') {
-    MailApp.sendEmail({
+    sendMail({
       to: NOTIFY_EMAIL,
       name: SENDER_NAME,
       subject: 'ElevIQ waitlist signup: ' + name,
@@ -277,7 +298,7 @@ function addToWaitlist(ss, body, lang) {
         '\nSigned up via: ' + viaLabel
     });
 
-    MailApp.sendEmail({
+    sendMail({
       to: email,
       name: SENDER_NAME,
       subject: 'ElevIQ — you\'re on the waitlist',
@@ -287,7 +308,7 @@ function addToWaitlist(ss, body, lang) {
         'Talk soon,\n' + getSignature('en')
     });
   } else {
-    MailApp.sendEmail({
+    sendMail({
       to: NOTIFY_EMAIL,
       name: SENDER_NAME,
       subject: 'Liste d\'attente ElevIQ : ' + name,
@@ -295,7 +316,7 @@ function addToWaitlist(ss, body, lang) {
         '\nInscription via : ' + viaLabel
     });
 
-    MailApp.sendEmail({
+    sendMail({
       to: email,
       name: SENDER_NAME,
       subject: 'ElevIQ — vous êtes sur la liste d\'attente',
@@ -327,6 +348,10 @@ function requestScope(ss, body, lang) {
     quarantine(ss, 'request_scope', scopeSpam, fields, lang);
     return { success: true };
   }
+  if (checkVolume(email)) {
+    quarantine(ss, 'request_scope', 'repeat_address', fields, lang);
+    return { success: true };
+  }
 
   getOrCreateScopeRequestsSheet(ss).appendRow(
     [new Date(), name, company, email, website, useCase, offer, lang]
@@ -346,8 +371,11 @@ function getOrCreateScopeRequestsSheet(ss) {
   return sheet;
 }
 
+// Notifies Matthias only. No confirmation goes to the submitter: the page
+// already confirms, and an email to an address anyone can type in is what
+// made the form useful as a spam relay.
 function sendScopeRequestEmails(name, company, email, website, useCase, offer, lang) {
-  MailApp.sendEmail({
+  sendMail({
     to: NOTIFY_EMAIL,
     name: SENDER_NAME,
     subject: 'Scope request: ' + name + (offer ? ' — ' + offer : ''),
@@ -360,27 +388,6 @@ function sendScopeRequestEmails(name, company, email, website, useCase, offer, l
       'Use case: ' + useCase
   });
 
-  if (lang === 'en') {
-    MailApp.sendEmail({
-      to: email,
-      name: SENDER_NAME,
-      subject: 'ElevIQ — got your request',
-      body: 'Hi,\n\n' +
-        'Thank you for your interest in our services and for providing details. I\'ll take a look and follow up by email within 3 business days ' +
-        '— either with the detailed scope and pricing, or a couple of questions first.\n\n' +
-        'Talk soon,\n' + getSignature('en')
-    });
-  } else {
-    MailApp.sendEmail({
-      to: email,
-      name: SENDER_NAME,
-      subject: 'ElevIQ — votre demande est bien reçue',
-      body: 'Bonjour,\n\n' +
-        'Merci pour votre intérêt pour nos services et pour ces informations. Je vais regarder ça et revenir vers vous par email sous 3 jours ouvrés ' +
-        '— avec le périmètre détaillé et le tarif, ou quelques questions au préalable.\n\n' +
-        'À bientôt,\n' + getSignature('fr')
-    });
-  }
 }
 
 // Human-readable attribution line for the notification/confirmation emails,
@@ -404,7 +411,7 @@ function attributionLabel(via, agentUa, agentVerified, signedAgent, lang) {
 
 function sendBookingEmails(slot, name, email, topic, lang, viaLabel) {
   if (lang === 'en') {
-    MailApp.sendEmail({
+    sendMail({
       to: NOTIFY_EMAIL,
       name: SENDER_NAME,
       subject: 'New booking: ' + slot.label,
@@ -412,7 +419,7 @@ function sendBookingEmails(slot, name, email, topic, lang, viaLabel) {
         '\nBooked via: ' + viaLabel
     });
 
-    MailApp.sendEmail({
+    sendMail({
       to: email,
       name: SENDER_NAME,
       subject: 'Your ElevIQ slot is confirmed — ' + slot.label,
@@ -424,7 +431,7 @@ function sendBookingEmails(slot, name, email, topic, lang, viaLabel) {
         'Talk soon,\n' + getSignature('en')
     });
   } else {
-    MailApp.sendEmail({
+    sendMail({
       to: NOTIFY_EMAIL,
       name: SENDER_NAME,
       subject: 'Nouvelle réservation : ' + slot.label,
@@ -432,7 +439,7 @@ function sendBookingEmails(slot, name, email, topic, lang, viaLabel) {
         '\nRéservé via : ' + viaLabel
     });
 
-    MailApp.sendEmail({
+    sendMail({
       to: email,
       name: SENDER_NAME,
       subject: 'Confirmation de votre créneau ElevIQ — ' + slot.label,
@@ -472,6 +479,81 @@ function quarantine(ss, action, reason, f, lang) {
     sheet.appendRow(['Timestamp', 'Action', 'Reason', 'Name', 'Company', 'Email', 'Website', 'Text', 'Offer', 'Lang']);
   }
   sheet.appendRow([new Date(), action, reason, f.name, f.company || '', f.email, f.website || '', f.text || '', f.offer || '', lang]);
+}
+
+// Sends one email; never throws. A failure is logged to the MailErrors tab
+// so a saved booking/request isn't reported to the visitor as an error.
+// While the volume brake is on, it logs instead of sending.
+function sendMail(options) {
+  if (mailBrakeOn) {
+    logMailError(options, 'skipped: volume brake');
+    return;
+  }
+  try {
+    MailApp.sendEmail(options);
+  } catch (err) {
+    logMailError(options, String(err && err.message || err));
+  }
+}
+
+function logMailError(options, error) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let sheet = ss.getSheetByName('MailErrors');
+    if (!sheet) {
+      sheet = ss.insertSheet('MailErrors');
+      sheet.appendRow(['Timestamp', 'To', 'Subject', 'Error']);
+    }
+    sheet.appendRow([new Date(), options.to, options.subject, error]);
+  } catch (logErr) {
+    console.error('Mail error could not be logged', error, logErr);
+  }
+}
+
+// Volume brake. Counters live in CacheService (max lifetime 6 h, not
+// atomic: approximate is enough here). Returns true when this address has
+// already submitted ADDRESS_CAP times in the window; otherwise counts the
+// submission towards the hour and turns mailBrakeOn on above the limit.
+const ADDRESS_CAP = 2;
+const ADDRESS_WINDOW_SECONDS = 6 * 60 * 60;
+let mailBrakeOn = false;
+
+function getBrakePerHour() {
+  const n = parseInt(PropertiesService.getScriptProperties().getProperty('BRAKE_PER_HOUR'), 10);
+  return n > 0 ? n : 10;
+}
+
+function checkVolume(email) {
+  const cache = CacheService.getScriptCache();
+  const addrKey = 'addr:' + email.toLowerCase();
+  const addrCount = parseInt(cache.get(addrKey) || '0', 10) + 1;
+  cache.put(addrKey, String(addrCount), ADDRESS_WINDOW_SECONDS);
+  if (addrCount > ADDRESS_CAP) return true;
+
+  const hour = Utilities.formatDate(new Date(), 'UTC', 'yyyyMMddHH');
+  const volKey = 'vol:' + hour;
+  const volCount = parseInt(cache.get(volKey) || '0', 10) + 1;
+  cache.put(volKey, String(volCount), 3600);
+  if (volCount > getBrakePerHour()) {
+    mailBrakeOn = true;
+    const alertKey = 'alert:' + hour;
+    if (!cache.get(alertKey)) {
+      cache.put(alertKey, '1', 3600);
+      try {
+        MailApp.sendEmail({
+          to: NOTIFY_EMAIL,
+          name: SENDER_NAME,
+          subject: 'ElevIQ forms: volume brake on',
+          body: 'More than ' + getBrakePerHour() + ' form submissions this hour (UTC ' + hour + '). ' +
+            'Emails are paused until the hour ends; submissions are still saved, skipped emails are listed in the MailErrors tab. ' +
+            'Check the sheet for a spam run.'
+        });
+      } catch (err) {
+        logMailError({ to: NOTIFY_EMAIL, subject: 'volume brake alert' }, String(err && err.message || err));
+      }
+    }
+  }
+  return false;
 }
 
 function isValidEmail(email) {
