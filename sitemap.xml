@@ -103,4 +103,52 @@
     <lastmod>2026-11-25</lastmod>
   </url>
 
+  <url>
+    <loc>https://eleviq.solutions/about.html</loc>
+    <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://eleviq.solutions/about.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://eleviq.solutions/fr/about.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://eleviq.solutions/about.html"/>
+  </url>
+
+  <url>
+    <loc>https://eleviq.solutions/fr/about.html</loc>
+    <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://eleviq.solutions/about.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://eleviq.solutions/fr/about.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://eleviq.solutions/about.html"/>
+  </url>
+
+  <url>
+    <loc>https://eleviq.solutions/contact.html</loc>
+    <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://eleviq.solutions/contact.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://eleviq.solutions/fr/contact.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://eleviq.solutions/contact.html"/>
+  </url>
+
+  <url>
+    <loc>https://eleviq.solutions/fr/contact.html</loc>
+    <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://eleviq.solutions/contact.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://eleviq.solutions/fr/contact.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://eleviq.solutions/contact.html"/>
+  </url>
+
+  <url>
+    <loc>https://eleviq.solutions/privacy.html</loc>
+    <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://eleviq.solutions/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://eleviq.solutions/fr/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://eleviq.solutions/privacy.html"/>
+  </url>
+
+  <url>
+    <loc>https://eleviq.solutions/fr/privacy.html</loc>
+    <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://eleviq.solutions/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://eleviq.solutions/fr/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://eleviq.solutions/privacy.html"/>
+  </url>
+
 </urlset>
