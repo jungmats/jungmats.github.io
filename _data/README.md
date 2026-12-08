@@ -13,9 +13,14 @@ Not served on eleviq.solutions (Jekyll skips folders that start with `_`), but r
    ```bash
    node _tools/build-prices.mjs
    ```
-3. Run the worker tests: `cd _journey-worker && npm test`.
-4. Push the site **and** deploy the worker: `cd _journey-worker && npm run deploy`.
-   The worker reads `prices.json` when it is built, so the quote service keeps the old prices until it is deployed again.
+   This also updates ElevIQ's journey instance in the sibling repository
+   `~/Code/ai-journeys-navigator` (`instances/eleviq/`: a copy of `prices.json` and the journey definitions).
+3. Test and deploy the journeys (https://journeys.eleviq.solutions):
+   ```bash
+   cd ~/Code/ai-journeys-navigator && INSTANCE=eleviq npm run deploy
+   ```
+   The Worker reads its copy of `prices.json` when it is built, so the quote service keeps the old prices until it is deployed again.
+4. Push the site, and commit the changes in `ai-journeys-navigator` too.
 
 ## Add a new public offer
 
@@ -24,7 +29,7 @@ Not served on eleviq.solutions (Jekyll skips folders that start with `_`), but r
    - `service`: the page it belongs to (`ai-agent-readiness`, `ai-customer-journey-design` or `agentic-web-monetization`).
    - `name` and `summary` in `en` and `fr`.
    - `price` (a number, 0 = free), `from` (true for a "from" price), `unit` (`once` or `month`), optional `minimum_months`.
-   - `estimate`: true if the quote service should price it. Only allowed for paid one-off offers. An offer with a setup fee plus a monthly fee would need a code change in `_journey-worker/src/pricing.ts` first.
+   - `estimate`: true if the quote service should price it. Only allowed for paid one-off offers. An offer with a setup fee plus a monthly fee would need a code change in `ai-journeys-navigator/instances/eleviq/pricing.ts` first.
 2. On **both** language pages of that service, write the card or line by hand and give it the anchor and a price marker:
    ```html
    <div class="offering-card" id="new-offer">
@@ -48,8 +53,9 @@ An offer belongs to one service, but another service can show it too: list its i
 |--|--|
 | `services/*.html`, `fr/services/*.html` | the `Service` JSON-LD between `<!-- prices:jsonld -->` markers; each price between `<!-- price:<id> -->` markers |
 | `index.html`, `fr/index.html` | the list of services between `<!-- prices:catalog -->` markers |
-| `_journey-worker/definitions/price-estimate.json` | the `options` and `preferred_option` lists |
-| `_journey-worker/definitions/site-visit.json` | the `services` list |
+| `ai-journeys-navigator/instances/eleviq/prices.json` | a copy of `_data/prices.json` |
+| `ai-journeys-navigator/instances/eleviq/definitions/price-estimate.json` | the `options` and `preferred_option` lists |
+| `ai-journeys-navigator/instances/eleviq/definitions/site-visit.json` | the `services` list |
 | `llms.txt` | the "List prices" section |
 
 All other text on the pages (card descriptions, FAQ, "quoted from the site report…") is hand-written. If it mentions an offer by name, update it yourself.

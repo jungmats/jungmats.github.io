@@ -11,9 +11,11 @@
  *   and each visible price between <!-- price:<offer-id> --> and <!-- /price:<offer-id> -->
  *   (the card text around it stays hand-written);
  * - home pages (EN/FR): the OfferCatalog of services between <!-- prices:catalog --> markers;
- * - _journey-worker/definitions: the option enums of price-estimate.json and the
- *   services list of site-visit.json (the worker reads the prices themselves from
- *   _data/prices.json at build time);
+ * - the journey instance in the ai-journeys-navigator repository
+ *   (../ai-journeys-navigator/instances/eleviq, or JOURNEYS_INSTANCE): a copy of
+ *   _data/prices.json, which the Worker reads at build time, plus the option
+ *   enums of price-estimate.json and the services list of site-visit.json.
+ *   Deploy it afterwards: `INSTANCE=eleviq npm run deploy` in that repository;
  * - llms.txt: the "List prices" section between <!-- prices:begin --> and <!-- prices:end -->.
  *
  * A service can also show offers that belong to another service (`shows`, e.g.
@@ -23,11 +25,13 @@
  * It fails if a page lacks a marker for one of its service's offers, or has a
  * marker for an unknown offer.
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+/** ElevIQ's journey instance (AI Journeys Navigator), a sibling repository by default. */
+const JOURNEYS = process.env.JOURNEYS_INSTANCE ?? join(ROOT, "../ai-journeys-navigator/instances/eleviq");
 const CHECK = process.argv.includes("--check");
 const LANGS = ["en", "fr"];
 const HOME = { en: "/index.html", fr: "/fr/index.html" };
@@ -164,7 +168,7 @@ function scriptBlock(marker, node) {
 /* ---------------------------------------------------------------- writing */
 
 function update(rel, transform) {
-  const file = join(ROOT, rel);
+  const file = resolve(ROOT, rel);
   const before = readFileSync(file, "utf8");
   const after = transform(before, rel);
   if (after !== before) changed.push({ rel, file, after });
@@ -228,15 +232,23 @@ function replaceAfterKey(text, rel, key, pattern, replacement) {
   return text;
 }
 
+/* The journey instance: prices.json copy and the definitions' enums. */
+if (!existsSync(JOURNEYS)) {
+  errors.push(`journey instance not found at ${JOURNEYS}: clone ai-journeys-navigator next to this repository, or set JOURNEYS_INSTANCE`);
+}
+const journeyFile = (name) => join(JOURNEYS, name);
+const pricesText = readFileSync(join(ROOT, "_data/prices.json"), "utf8");
+if (existsSync(JOURNEYS)) update(journeyFile("prices.json"), () => pricesText);
+
 const ids = estimable.map((o) => o.id);
-update("_journey-worker/definitions/price-estimate.json", (text, rel) => {
+if (existsSync(JOURNEYS)) update(journeyFile("definitions/price-estimate.json"), (text, rel) => {
   text = replaceAfterKey(text, rel, "options", /"enum": \[[^\]]*\]/g, `"enum": ${JSON.stringify(ids).replaceAll(",", ", ")}`);
   text = replaceAfterKey(text, rel, "options", /"maxItems": \d+/g, `"maxItems": ${ids.length}`);
   text = replaceAfterKey(text, rel, "preferred_option", /"enum": \[[^\]]*\]/g, `"enum": ${JSON.stringify([...ids, "none"]).replaceAll(",", ", ")}`);
   return text;
 });
 
-update("_journey-worker/definitions/site-visit.json", (text, rel) => {
+if (existsSync(JOURNEYS)) update(journeyFile("definitions/site-visit.json"), (text, rel) => {
   const start = text.indexOf('"services": [');
   if (start < 0) {
     errors.push(`${rel}: no "services" list`);

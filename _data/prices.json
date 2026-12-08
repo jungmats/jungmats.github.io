@@ -1,11 +1,11 @@
 {
-  "$comment": "Public ElevIQ list prices: the website's subset of ~/Documents/Consulting/consulting-methodology/price-list.md. How to update: _data/README.md. After any change, run `node _tools/build-prices.mjs` (writes the JSON-LD, the visible prices, the journey definitions and llms.txt); the journey worker reads this file directly. Only offers that are shown on the website belong here.",
+  "$comment": "Public ElevIQ list prices: the website's subset of ~/Documents/Consulting/consulting-methodology/price-list.md. How to update: _data/README.md. After any change, run `node _tools/build-prices.mjs` (writes the JSON-LD, the visible prices, llms.txt, and a copy of this file plus the journey definitions into ~/Code/ai-journeys-navigator/instances/eleviq, which must then be deployed). Only offers that are shown on the website belong here.",
   "as_of": "2026-12-03",
   "currency": "EUR",
   "vat_included": false,
   "organization": "https://eleviq.solutions/#organization",
   "site": "https://eleviq.solutions",
-  "estimate_endpoint": "https://agents.eleviq.solutions/api/journey/start",
+  "estimate_endpoint": "https://journeys.eleviq.solutions/api/journey/start",
   "services": [
     {
       "id": "ai-agent-readiness",

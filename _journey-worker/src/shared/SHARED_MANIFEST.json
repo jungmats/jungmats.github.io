@@ -1,9 +1,0 @@
-{
-  "derive.ts": "cd76444ef3dc0a6dec118cdc3dc354fff39828f5a3037ccc044f04305ee798a6",
-  "index.ts": "aa47004c98b37960dffa96aa4d7aadf0eede73bcbd42750018504779394f3442",
-  "internal-marker.ts": "3b9498277997690552605cdfde6b0867c9aa61d3aecd7897f34f0d1951c80296",
-  "legend.en.json": "bcecfcca834bacefa3c967d615aff30b631cc632f07f2e104da7368756e1707d",
-  "legend.fr.json": "cefe1bae5eac5180a8c9145c4ea4e4911f91947b028bbc40662334187bea67e2",
-  "signature-check.ts": "e10afdc5c7e29b9befa104808cb94d5370e98de91271f15f083b85efd329581d",
-  "signatures.ts": "c07f10e569e779a47515b97e967a1bde8ced0b7f71538e315482bc48a7e7ae3c"
-}
