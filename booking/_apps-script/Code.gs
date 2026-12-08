@@ -75,7 +75,7 @@ function getSignature(lang) {
 
 // Bump this string with each code change. Lets anyone confirm which version
 // is actually live via a plain GET, without touching the Sheet or sending mail.
-const CODE_VERSION = '2026-12-07-volume-brake';
+const CODE_VERSION = '2026-12-08-idempotency-key';
 
 // Length caps for user-supplied text (it ends up in the sheet and in
 // emails). Applied here as well as in the gateway, so direct callers
@@ -209,6 +209,20 @@ function getSlots(ss, lang) {
   return slots.slice(0, getMaxSlots());
 }
 
+// Column J (index 9) of the Bookings sheet holds the idempotency key.
+// Returns the success answer of the earlier booking, or null.
+function findBookingByKey(ss, slotId, key, lang) {
+  const rows = ss.getSheetByName('Bookings').getDataRange().getValues();
+  for (let i = 1; i < rows.length; i++) {
+    if (rows[i][1] === slotId && rows[i][9] === key) {
+      const slots = getSlots(ss, lang);
+      const slot = slots.filter(function (s) { return s.id === slotId; })[0];
+      return { success: true, label: slot ? slot.label : slotId, slots: slots, repeated: true };
+    }
+  }
+  return null;
+}
+
 function bookSlot(ss, body, lang) {
   const name = cap(body.name, 120);
   const email = cap(body.email, 200);
@@ -224,8 +238,19 @@ function bookSlot(ss, body, lang) {
   const agentVerified = cap(body.agent_verified, 120);
   const signedAgent = cap(body.signed_agent, 120);
 
+  // Idempotency key, sent by AI Journeys Navigator (journeys.eleviq.solutions):
+  // "<journey ref>:<step>". The same key asking for the same slot again is a
+  // retry of a booking that already went through (e.g. after a timeout): answer
+  // success again, without a second row or email. Checked before the spam and
+  // volume checks, so a retry never counts as a second request.
+  const idempotencyKey = cap(body.idempotency_key, 80);
+
   if (!name || !email || !slotId || !isValidEmail(email)) {
     return { success: false, reason: 'invalid_input' };
+  }
+  if (idempotencyKey) {
+    const earlier = findBookingByKey(ss, slotId, idempotencyKey, lang);
+    if (earlier) return earlier;
   }
   const bookSpam = spamReason({ name: name, email: email, text: topic });
   if (bookSpam) {
@@ -245,7 +270,7 @@ function bookSlot(ss, body, lang) {
     if (!slot) return { success: false, reason: 'unknown_slot', slots: slots };
     if (slot.taken) return { success: false, reason: 'taken', slots: slots };
 
-    ss.getSheetByName('Bookings').appendRow([new Date(), slotId, name, email, topic, via, agentUa, agentVerified, signedAgent]);
+    ss.getSheetByName('Bookings').appendRow([new Date(), slotId, name, email, topic, via, agentUa, agentVerified, signedAgent, idempotencyKey]);
     SpreadsheetApp.flush();
 
     const confirmedSlots = getSlots(ss, lang);
