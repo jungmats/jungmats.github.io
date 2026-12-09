@@ -13,6 +13,9 @@
  * Waitlist tab columns (appended by this script):
  *   Timestamp | Name | Email | Topic | Via | Agent UA | Verified Bot
  * ScopeRequests tab columns (appended by this script): Timestamp | Name | Company | Email | Website | Use Case | Offer | Lang
+ *   | Via | Agent UA | Verified Bot | Signed Agent | Idempotency key
+ *   The last five are stamped by AI Journeys Navigator (journeys.eleviq.solutions,
+ *   journey "scope-request"); they stay empty for requests from the human form.
  * Quarantine tab (created on first use): Timestamp | Action | Reason | Name | Company | Email | Website | Text | Offer | Lang
  *   Submissions that look like spam land here instead, and no email is sent
  *   for them. See spamReason().
@@ -75,7 +78,7 @@ function getSignature(lang) {
 
 // Bump this string with each code change. Lets anyone confirm which version
 // is actually live via a plain GET, without touching the Sheet or sending mail.
-const CODE_VERSION = '2026-12-08-idempotency-key';
+const CODE_VERSION = '2026-12-09-scope-idempotency';
 
 // Length caps for user-supplied text (it ends up in the sheet and in
 // emails). Applied here as well as in the gateway, so direct callers
@@ -355,6 +358,17 @@ function addToWaitlist(ss, body, lang) {
   return { success: true };
 }
 
+// Column M (index 12) of the ScopeRequests sheet holds the idempotency key.
+function findScopeRequestByKey(ss, key) {
+  const sheet = ss.getSheetByName('ScopeRequests');
+  if (!sheet) return false;
+  const rows = sheet.getDataRange().getValues();
+  for (let i = 1; i < rows.length; i++) {
+    if (rows[i][12] === key) return true;
+  }
+  return false;
+}
+
 function requestScope(ss, body, lang) {
   const name = cap(body.name, 120);
   const company = cap(body.company, 120);
@@ -363,8 +377,23 @@ function requestScope(ss, body, lang) {
   const useCase = cap(body.useCase, 1000);
   const offer = cap(body.offer, 120);
 
+  // Attribution and idempotency key, sent by AI Journeys Navigator
+  // (journey "scope-request"); attribution is blanked in doPost unless the
+  // caller proves itself with GATEWAY_SECRET. The same key again is a retry
+  // of a request that already went through (e.g. after a timeout): answer
+  // success again, without a second row or email. Checked before the spam
+  // and volume checks, so a retry never counts as a second request.
+  const via = cap(body.via, 120);
+  const agentUa = cap(body.agent_ua, 250);
+  const agentVerified = cap(body.agent_verified, 120);
+  const signedAgent = cap(body.signed_agent, 120);
+  const idempotencyKey = cap(body.idempotency_key, 80);
+
   if (!name || !email || !useCase || !isValidEmail(email)) {
     return { success: false, reason: 'invalid_input' };
+  }
+  if (idempotencyKey && findScopeRequestByKey(ss, idempotencyKey)) {
+    return { success: true, repeated: true };
   }
   const fields = { name: name, company: company, email: email, website: website, text: useCase, offer: offer, minTextLength: 10 };
   const scopeSpam = spamReason(fields);
@@ -379,10 +408,10 @@ function requestScope(ss, body, lang) {
   }
 
   getOrCreateScopeRequestsSheet(ss).appendRow(
-    [new Date(), name, company, email, website, useCase, offer, lang]
+    [new Date(), name, company, email, website, useCase, offer, lang, via, agentUa, agentVerified, signedAgent, idempotencyKey]
   );
 
-  sendScopeRequestEmails(name, company, email, website, useCase, offer, lang);
+  sendScopeRequestEmails(name, company, email, website, useCase, offer, lang, attributionLabel(via, agentUa, agentVerified, signedAgent, 'en'));
 
   return { success: true };
 }
@@ -391,7 +420,7 @@ function getOrCreateScopeRequestsSheet(ss) {
   let sheet = ss.getSheetByName('ScopeRequests');
   if (!sheet) {
     sheet = ss.insertSheet('ScopeRequests');
-    sheet.appendRow(['Timestamp', 'Name', 'Company', 'Email', 'Website', 'Use Case', 'Offer', 'Lang']);
+    sheet.appendRow(['Timestamp', 'Name', 'Company', 'Email', 'Website', 'Use Case', 'Offer', 'Lang', 'Via', 'Agent UA', 'Verified Bot', 'Signed Agent', 'Idempotency key']);
   }
   return sheet;
 }
@@ -399,7 +428,7 @@ function getOrCreateScopeRequestsSheet(ss) {
 // Notifies Matthias only. No confirmation goes to the submitter: the page
 // already confirms, and an email to an address anyone can type in is what
 // made the form useful as a spam relay.
-function sendScopeRequestEmails(name, company, email, website, useCase, offer, lang) {
+function sendScopeRequestEmails(name, company, email, website, useCase, offer, lang, viaLabel) {
   sendMail({
     to: NOTIFY_EMAIL,
     name: SENDER_NAME,
@@ -410,6 +439,7 @@ function sendScopeRequestEmails(name, company, email, website, useCase, offer, l
       'Company: ' + (company || '—') + '\n' +
       'Email: ' + email + '\n' +
       'Website: ' + (website || '—') + '\n' +
+      'Via: ' + viaLabel + '\n' +
       'Use case: ' + useCase
   });
 
