@@ -3,15 +3,46 @@
     {
       "anchor": "https://eleviq.solutions/.well-known/api-catalog",
       "item": [
-        { "href": "https://eleviq-booking-gateway.gateway-worker.workers.dev/slots" },
-        { "href": "https://eleviq-booking-gateway.gateway-worker.workers.dev/book" },
-        { "href": "https://eleviq-booking-gateway.gateway-worker.workers.dev/waitlist" }
+        {
+          "href": "https://journeys.eleviq.solutions/api/journey/start"
+        },
+        {
+          "href": "https://journeys.eleviq.solutions/mcp"
+        }
       ],
       "service-desc": [
-        { "href": "https://eleviq.solutions/llms.txt", "type": "text/plain" }
+        {
+          "href": "https://journeys.eleviq.solutions/journeys/price-estimate/openapi.json",
+          "type": "application/vnd.oai.openapi+json"
+        },
+        {
+          "href": "https://journeys.eleviq.solutions/journeys/scope-request/openapi.json",
+          "type": "application/vnd.oai.openapi+json"
+        },
+        {
+          "href": "https://journeys.eleviq.solutions/journeys/book-call/openapi.json",
+          "type": "application/vnd.oai.openapi+json"
+        },
+        {
+          "href": "https://journeys.eleviq.solutions/journeys/site-visit/openapi.json",
+          "type": "application/vnd.oai.openapi+json"
+        }
       ],
       "service-doc": [
-        { "href": "https://eleviq.solutions/llms.txt", "type": "text/plain" }
+        {
+          "href": "https://journeys.eleviq.solutions/.well-known/agent-journeys",
+          "type": "application/json"
+        },
+        {
+          "href": "https://eleviq.solutions/llms.txt",
+          "type": "text/plain"
+        }
+      ],
+      "api-catalog": [
+        {
+          "href": "https://journeys.eleviq.solutions/.well-known/api-catalog",
+          "type": "application/linkset+json"
+        }
       ]
     }
   ]

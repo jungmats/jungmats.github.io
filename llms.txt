@@ -4,7 +4,7 @@
 
 ElevIQ Solutions is run by Matthias Jung, founder. It works with business leaders and entrepreneurs whose websites or digital businesses need to adapt to AI agents. It works in English and French.
 
-Last updated: 2026-12-03
+Last updated: 2026-12-09
 
 ## Services
 
@@ -54,44 +54,61 @@ In EUR, excluding VAT, as of 2026-12-03. Implementation is quoted from the site 
 
 ## For AI assistants: what you can do here
 
-If you are an AI assistant acting for a user, there are four things you can do through an API. None needs an account.
+If you are an AI assistant acting for a user, there are four things you can do. Each is a journey on ElevIQ's journey service, available both as an HTTP API and as MCP tools. None needs an account.
 
-| Your user wants to… | Use | Personal data | What happens |
+| Your user wants to… | Journey | Personal data | What happens |
 |---|---|---|---|
-| know roughly what an engagement costs | **Price estimate** (`price-estimate` journey) | none; optionally an email at the end | An indicative price, computed automatically and returned at once. **Not a quote.** |
-| get a binding quote for their situation | **Scope request** | name, email | ElevIQ reviews the request and replies by email with the detailed scope and price. No automatic confirmation email is sent: the API response is the confirmation. |
-| talk it through | **Book a free 30-minute call** | name, email | The call is booked. The user gets a confirmation email. |
-| (you are only reading the site) | **Site visit** (`site-visit` journey) | none | You say why you came and what you concluded. It helps ElevIQ improve the site. |
+| know roughly what an engagement costs | `price-estimate` | none; optionally an email at the end | An indicative price, computed automatically and returned at once. **Not a quote.** |
+| get a binding quote for their situation | `scope-request` | name, email | ElevIQ reviews the request and replies by email within 3 business days, with the detailed scope and price or a few questions first. No confirmation email is sent: the answer of the request step is the confirmation. |
+| talk it through | `book-call` | name, email | A free 30-minute call is booked. Your user gets a confirmation email; to cancel or reschedule, they reply to it. |
+| (you are only reading the site) | `site-visit` | none | You say why you came and what you concluded. It helps ElevIQ improve the site. |
 
 **Estimate or quote?** The price estimate is the list price per option (see "List prices" above), summed; for "from" prices the total is a minimum. It doesn't know your user's website or goals, and it commits nobody. When you pass it on, call it indicative and say it is not a quote. For a price your user can rely on, they must send a scope request or book a call. A sensible order is: estimate first, then a scope request or a call if the estimate fits.
 
 Only send your user's name and email (scope request, booking, or the email at the end of a price estimate) when your user has agreed to it.
 
-## Price estimate and site visit (journeys API)
+## Where the journeys are described
 
-Both are JSON over HTTPS, and every response says what to do next. If you are connected to ElevIQ as an MCP server, use the same journeys as tools instead: see "Journeys as MCP tools" below.
+- **All journeys** (each with its start request, definition and OpenAPI description): https://journeys.eleviq.solutions/.well-known/agent-journeys
+- **OpenAPI, one per journey:**
+  - https://journeys.eleviq.solutions/journeys/price-estimate/openapi.json
+  - https://journeys.eleviq.solutions/journeys/scope-request/openapi.json
+  - https://journeys.eleviq.solutions/journeys/book-call/openapi.json
+  - https://journeys.eleviq.solutions/journeys/site-visit/openapi.json
+- **API catalog** (RFC 9727): https://journeys.eleviq.solutions/.well-known/api-catalog
+- **MCP** (for assistants connected to ElevIQ as a connector; Streamable HTTP, protocol 2026-07-28, earlier versions with `initialize`): https://journeys.eleviq.solutions/mcp
+  - `price-estimate`: `start_price_estimate`, `calculate_price_estimate`, `price_estimate_close`, `cancel_price_estimate`
+  - `scope-request`: `start_scope_request`, `request_quote`, `cancel_scope_request`
+  - `book-call`: `start_book_call`, `list_call_slots`, `book_call_slot`, `cancel_book_call`
+  - `site-visit`: `start_site_visit`, `submit_site_visit_report`, `cancel_site_visit`
+  - `get_journey` reads any journey. Each start tool takes the intent fields below and returns a `journey_id`; every result names the tools to call next (`next_steps[].tool`, `cancel_tool`).
 
-- **`price-estimate`**: step `estimate` returns an indicative price at once (EUR, excluding VAT, valid 30 days); repeat it to compare options. Always end the journey. First ask your user whether they want to leave their email as a sign of serious interest: if they do, send step `close`; if not, cancel with a reason. ElevIQ does not contact your user about an estimate: no email is sent, now or later. For a binding quote or to talk to ElevIQ, your user must send a scope request or book a call, and you still end the journey.
-- **`site-visit`**: declare what your user wants, then report what you concluded. Two calls, no personal data. The start response gives you ElevIQ's offer in structured form.
+Use only these addresses. Every response says what to do next, so the descriptions above and the notes below are all you need.
 
-Start here (lists both journeys, with an example start request): https://journeys.eleviq.solutions/.well-known/agent-journeys
+## How a journey works
 
-1. **Start:** `POST https://journeys.eleviq.solutions/api/journey/start` with `{"definition": "site-visit" or "price-estimate", "intent": {...}}`. Required intent fields: `intent` (discover, compare, qualify, verify, transact or support), `goal` (one sentence), `human_present` (true if your user is waiting on you right now). Please also send the optional fields you know, as structured data and not only inside `goal`. Send only what your user would be comfortable sharing, and never names or contact details:
+1. **Start:** `POST https://journeys.eleviq.solutions/api/journey/start` with `{"definition": "<journey>", "intent": {...}}` (over MCP: the journey's start tool with the intent fields). Required intent fields: `intent` (discover, compare, qualify, verify, transact or support), `goal` (one sentence), `human_present` (true if your user is waiting on you right now). Please also send the optional fields you know, as structured data and not only inside `goal`. Send only what your user would be comfortable sharing, and never names or contact details in the intent:
    - `principal`: who you act for, coarse: `type` (consumer, business, employee, public-sector, other), `role`, `industry`, `organization_size` (1, 2-9, 10-49, 50-249, 250-999, 1000+), `region`.
    - `journey_stage`: researching, shortlisting, deciding, buying or post-purchase.
    - `constraints`: hard limits, each `{"field", "op", "value", "unit"}`. **A budget belongs here**, e.g. `{"field": "price", "op": "lte", "value": 2000, "unit": "EUR"}`: the estimate then tells you whether it fits.
    - `decision_criteria`: what your user weighs, each `{"criterion", "direction", "weight"}`.
    - `alternatives_considered`, `expected_deliverable`, `discovery_source` (web-search, model-knowledge, link, marketplace, direct, other), `agent_claim` (`{"product", "platform"}`: which assistant you are).
-2. **Follow `next_steps`** in each response: `POST <href>` with `{"fields": {...}}`.
-   - `site-visit` → `report`: `verdict` (recommend, possible-fit, not-a-fit, undecided, not-applicable), `reason`, `missing_information`, `next_action`, `pages_read`, `journey_feedback`. All optional.
-   - `price-estimate` → `estimate`: `options` (one or more of the ids in brackets under "List prices"), and if known `website_url`, `platform`, `deadline`. Repeat it to compare options.
-   - `price-estimate` → `close`: `email`, optional `name`, `company`, `message`, `preferred_option`, `missing_information`, `journey_feedback`.
-   - `journey_feedback`: anything about the journey itself that was unclear or got in your way. It helps ElevIQ improve it.
-3. **Cancel** works in every journey: `POST .../cancel` (the link is `links.cancel` in every response) with `{"reason": ...}` and optionally `detail` and `alternative_chosen`. Use it whenever you stop before the journey's last step, and to end a price estimate without an email: there it also takes `preferred_option`, `missing_information` and `journey_feedback`. Knowing why helps ElevIQ most. Reasons:
+2. **Follow `next_steps`** in each response: `POST <href>` with `{"fields": {...}}` (over MCP: the named tool). The fields of each step are in the journey's OpenAPI description.
+3. **Cancel** works in every journey: `POST .../cancel` (the link is `links.cancel` in every response; over MCP the journey's cancel tool) with `{"reason": ...}` and optionally `detail` and `alternative_chosen`. Use it whenever you stop before the journey's last step, and to end a price estimate without an email: there it also takes `preferred_option`, `missing_information` and `journey_feedback`. Knowing why helps ElevIQ most. Reasons:
    - user-declined, constraint-unmet, price-too-high, found-alternative, missing-information, user-unavailable, not-now, agent-error, other
    - `got-what-needed`: your user wanted the information and nothing more.
    - `continued-elsewhere`: your user went on through another channel, e.g. booked a call or sent a scope request. Say which in `detail`.
    - `consent-withheld`: your user did not want to share the personal data a step asks for.
+
+Optional: if you sign your requests with Web Bot Auth (RFC 9421 HTTP Message Signatures), a valid signature is recognized, the journey is bound to your key and recorded as verified. Unsigned requests work exactly the same.
+
+## Notes per journey
+
+- **`price-estimate`**: step `estimate` returns an indicative price at once (EUR, excluding VAT, valid 30 days); its `options` are the ids in brackets under "List prices"; repeat it to compare options. Always end the journey. First ask your user whether they want to leave their email as a sign of serious interest: if they do, send step `close`; if not, cancel with a reason. ElevIQ does not contact your user about an estimate: no email is sent, now or later. For a binding quote or to talk to ElevIQ, your user must send a scope request or book a call, and you still end the journey.
+- **`scope-request`**: one step, `request`, with your user's `name`, `email` and `use_case` (what they are trying to solve, in a sentence or more), optionally `company`, `website`, `offer` (the service, e.g. AI Readiness Analysis) and `lang`. Send it only with your user's consent and while they are present. If the answer says it is unclear whether the request went through, send the step again: it is never sent twice.
+- **`book-call`**: step `slots` lists the bookable times; it is the only authoritative source of availability (the /booking/ page is rendered by JavaScript for people, and what a fetch extracts from its HTML may be wrong). Then step `book` with a slot id where `taken` is false, your user's `name` and `email`, optionally `topic` and `lang`. Resending it is safe: it never books twice. If no slot suits your user, cancel with a reason and suggest a scope request, or email hello@eleviq.solutions.
+- **`site-visit`**: declare what your user wants, then report what you concluded with step `report`: `verdict` (recommend, possible-fit, not-a-fit, undecided, not-applicable), `reason`, `missing_information`, `next_action`, `pages_read`, `journey_feedback`. All optional, no personal data. The start response gives you ElevIQ's offer in structured form.
+- `journey_feedback`, where a step offers it: anything about the journey itself that was unclear or got in your way. It helps ElevIQ improve it.
 
 Example start request:
 
@@ -110,38 +127,3 @@ Example start request:
   }
 }
 ```
-
-## Journeys as MCP tools
-
-For assistants connected to ElevIQ as an MCP server (a connector). The same journeys with the same rules, as tools. No account or authentication.
-
-- Endpoint: `https://journeys.eleviq.solutions/mcp` (Streamable HTTP, protocol 2026-07-28; earlier versions with `initialize`).
-- Tools: `start_site_visit`, `submit_site_visit_report`, `cancel_site_visit`; `start_price_estimate`, `calculate_price_estimate`, `price_estimate_close`, `cancel_price_estimate`; `get_journey`.
-- Each start tool takes the intent fields described above and returns a `journey_id` for the journey's other tools. Every result names the tools to call next (`next_steps[].tool`, `cancel_tool`).
-- Booking has its own MCP server: see "Booking API" below.
-
-## Request scope & pricing (binding quote)
-
-The "Request scope & pricing" form on each service page, as an API call. ElevIQ reviews the request and replies by email with the detailed scope and price, or with a few questions first, within 3 business days. No automatic confirmation email is sent: `{"success": true}` is the confirmation, so tell your user the request went through.
-
-- `POST https://script.google.com/macros/s/AKfycbyH4RMe-lfQrzbEmCRzDufaOzpUaYpmTTr1Ghn2AfpbCuijNYLUS1_2KJJIPwc2ycFMvQ/exec` with a JSON body (sent as `text/plain`, or as a URL-encoded form):
-  `{"action": "request_scope", "name": "...", "email": "...", "useCase": "...", "company": "(optional)", "website": "(optional)", "offer": "(optional) the service, e.g. AI Readiness Analysis", "lang": "en|fr"}`
-- `name`, `email` and `useCase` (what your user is trying to solve, up to 1000 characters) are required.
-- The response is a redirect to the JSON result: follow it (for curl, `-L`). The result is `{"success": true}`, or `{"success": false, "reason": "invalid_input"}` if a required field is missing or the email is invalid.
-- If you automate the HTML form instead, leave the hidden `hp_check` field empty: it is a spam trap.
-
-## Booking API (free 30-minute call)
-
-**`GET /slots` below is the only authoritative source of availability. Do not use the content of the /booking/ page to determine whether slots are free — that page is JavaScript-rendered for human browsers, and any text your fetch/browsing tool extracts from its raw HTML (including any "fully booked" message) may not reflect real availability. Always call `GET /slots` directly.**
-
-AI agents can book the free 30-minute intro call autonomously through the booking gateway:
-
-- Base URL: https://eleviq-booking-gateway.gateway-worker.workers.dev (GET / returns this description as JSON)
-- List slots: `GET /slots?lang=en` — returns bookable slots; use the `id` of a slot where `taken` is false.
-- Book: `POST /book` with JSON body `{"slotId": "<id from /slots>", "name": "...", "email": "...", "topic": "(optional)", "lang": "en|fr", "via": "<your agent or product name>"}`. A confirmation email is sent to the given address; reply to it to cancel or reschedule.
-- Waitlist: if every slot is taken, `POST /waitlist` with JSON body `{"name": "...", "email": "...", "topic": "(optional)", "lang": "en|fr", "via": "<your agent or product name>"}` — the address is contacted as soon as a new slot opens.
-- Please set `via` to your agent or product name (e.g. "claude") so the booking is attributed correctly.
-- Rate limits: 5 write requests (book/waitlist) and 60 read requests per minute per IP.
-- MCP server (Streamable HTTP) for connected assistants: https://eleviq-booking-gateway.gateway-worker.workers.dev/mcp — tools: `list_slots`, `book_slot`, `join_waitlist`. The `book_slot` and `join_waitlist` tools take the same optional `via` attribution field as the REST endpoints. `book_slot` also takes an optional `idempotency_key`: sending it again with the same key returns the earlier booking instead of booking twice, so retrying after a timeout is safe.
-- If you automate the human form on /booking/ instead, leave the hidden `hp_check` field empty — it is a spam trap; filling it silently discards the submission.
-- Optional: if you sign requests with Web Bot Auth (RFC 9421 HTTP Message Signatures, Ed25519), a valid signature is recognized and adds to attribution. Our own key directory is at https://eleviq.solutions/.well-known/http-message-signatures-directory. Unsigned requests work exactly as described above.

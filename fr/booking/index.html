@@ -44,10 +44,10 @@
         },
         {
           "@type": "EntryPoint",
-          "urlTemplate": "https://eleviq-booking-gateway.gateway-worker.workers.dev/book",
+          "urlTemplate": "https://journeys.eleviq.solutions/api/journey/start",
           "httpMethod": "POST",
           "contentType": "application/json",
-          "description": "API de réservation pour agents IA — documentation : https://eleviq.solutions/llms.txt"
+          "description": "API de réservation pour agents IA : parcours book-call, décrit sur https://journeys.eleviq.solutions/journeys/book-call/openapi.json (ou en outils MCP sur https://journeys.eleviq.solutions/mcp) ; voir https://eleviq.solutions/llms.txt"
         }
       ]
     },
@@ -235,7 +235,7 @@
           <div id="slot-id-field">
             <label for="slotId">Créneau</label>
             <input type="text" id="slotId" name="slotId" required placeholder="2026-09-01_14:00">
-            <p>Indiquez l&rsquo;<code>id</code> d&rsquo;un créneau libre (<code>"taken": false</code>) de la liste des créneaux disponibles : <a href="https://eleviq-booking-gateway.gateway-worker.workers.dev/slots?lang=fr">https://eleviq-booking-gateway.gateway-worker.workers.dev/slots?lang=fr</a>. Assistants IA : demandez l&rsquo;accord de la personne avant d&rsquo;envoyer.</p>
+            <p>Indiquez l&rsquo;<code>id</code> d&rsquo;un créneau libre (<code>"taken": false</code>) de la liste des créneaux disponibles : <a href="https://eleviq-booking-gateway.gateway-worker.workers.dev/slots?lang=fr">https://eleviq-booking-gateway.gateway-worker.workers.dev/slots?lang=fr</a>. Assistants IA : réservez plutôt par le parcours <code>book-call</code> (voir <a href="https://eleviq.solutions/llms.txt">llms.txt</a>), et demandez l&rsquo;accord de la personne avant d&rsquo;envoyer.</p>
           </div>
           <input type="text" name="hp_check" class="honeypot" tabindex="-1" autocomplete="off">
           <label for="name">Nom</label>

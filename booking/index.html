@@ -43,10 +43,10 @@
         },
         {
           "@type": "EntryPoint",
-          "urlTemplate": "https://eleviq-booking-gateway.gateway-worker.workers.dev/book",
+          "urlTemplate": "https://journeys.eleviq.solutions/api/journey/start",
           "httpMethod": "POST",
           "contentType": "application/json",
-          "description": "Booking API for AI agents — usage documented at https://eleviq.solutions/llms.txt"
+          "description": "Booking API for AI agents: journey book-call, described at https://journeys.eleviq.solutions/journeys/book-call/openapi.json (or as MCP tools at https://journeys.eleviq.solutions/mcp); see https://eleviq.solutions/llms.txt"
         }
       ]
     },
@@ -234,7 +234,7 @@
           <div id="slot-id-field">
             <label for="slotId">Slot</label>
             <input type="text" id="slotId" name="slotId" required placeholder="2026-09-01_14:00">
-            <p>Use the <code>id</code> of a free slot (<code>"taken": false</code>) from the list of available slots: <a href="https://eleviq-booking-gateway.gateway-worker.workers.dev/slots">https://eleviq-booking-gateway.gateway-worker.workers.dev/slots</a>. AI assistants: ask the person you book for before submitting.</p>
+            <p>Use the <code>id</code> of a free slot (<code>"taken": false</code>) from the list of available slots: <a href="https://eleviq-booking-gateway.gateway-worker.workers.dev/slots">https://eleviq-booking-gateway.gateway-worker.workers.dev/slots</a>. AI assistants: please book through the <code>book-call</code> journey instead (see <a href="https://eleviq.solutions/llms.txt">llms.txt</a>), and ask the person you book for before submitting.</p>
           </div>
           <input type="text" name="hp_check" class="honeypot" tabindex="-1" autocomplete="off">
           <label for="name">Name</label>

@@ -1,42 +1,111 @@
 {
-  "name": "eleviq-booking",
-  "title": "ElevIQ Booking",
-  "description": "MCP server for booking a free 30-minute intro call with Matthias Jung of ElevIQ Solutions (AI readiness analysis, AI customer journey design and agentic web monetization strategy). The same backend is also reachable as a plain REST API for agents that don't speak MCP — see documentation_url.",
+  "name": "eleviq-agent-journeys",
+  "title": "ElevIQ Solutions: journeys for AI agents",
+  "description": "ElevIQ's agent journeys: price estimate, quote request (scope request), booking a free 30-minute intro call with Matthias Jung, and site visit. The same journeys are also an HTTP API for agents that don't speak MCP: see rest_api.",
   "website": "https://eleviq.solutions",
   "documentation_url": "https://eleviq.solutions/llms.txt",
   "contact": {
     "email": "hello@eleviq.solutions"
   },
   "mcp": {
-    "endpoint": "https://eleviq-booking-gateway.gateway-worker.workers.dev/mcp",
+    "endpoint": "https://journeys.eleviq.solutions/mcp",
     "transport": "streamable-http",
-    "protocol_versions": ["2025-06-18", "2025-03-26", "2024-11-05"],
+    "protocol_versions": [
+      "2026-07-28",
+      "2025-11-25",
+      "2025-06-18",
+      "2025-03-26",
+      "2024-11-05"
+    ],
     "auth": "none",
     "tools": [
       {
-        "name": "list_slots",
-        "title": "List bookable call slots",
-        "description": "List the bookable slots for the free 30-minute intro call."
+        "name": "start_price_estimate",
+        "title": "Start a price estimate",
+        "description": "Journey price-estimate: an indicative price at once, not a quote."
       },
       {
-        "name": "book_slot",
-        "title": "Book a call slot",
-        "description": "Book a free 30-minute intro call. Requires a slot id from list_slots plus the name and email of the person the call is for."
+        "name": "calculate_price_estimate",
+        "title": "Estimate a price",
+        "description": "Indicative price for the chosen options."
       },
       {
-        "name": "join_waitlist",
-        "title": "Join the waitlist",
-        "description": "Join the waitlist when no free call slots are available."
+        "name": "price_estimate_close",
+        "title": "Close the estimate",
+        "description": "Ends the estimate; optionally leaves the user's email."
+      },
+      {
+        "name": "cancel_price_estimate",
+        "title": "Cancel the estimate",
+        "description": "Ends the estimate with a reason."
+      },
+      {
+        "name": "start_scope_request",
+        "title": "Start a quote request",
+        "description": "Journey scope-request: a binding quote, ElevIQ replies by email within 3 business days."
+      },
+      {
+        "name": "request_quote",
+        "title": "Send the quote request",
+        "description": "Sends the user's request (name, email, use case) to ElevIQ."
+      },
+      {
+        "name": "cancel_scope_request",
+        "title": "Cancel the quote request",
+        "description": "Ends the quote request with a reason."
+      },
+      {
+        "name": "start_book_call",
+        "title": "Start booking a call",
+        "description": "Journey book-call: a free 30-minute intro call."
+      },
+      {
+        "name": "list_call_slots",
+        "title": "List bookable times",
+        "description": "The only authoritative source of availability."
+      },
+      {
+        "name": "book_call_slot",
+        "title": "Book a slot",
+        "description": "Books a slot for the user (name, email); never books twice."
+      },
+      {
+        "name": "cancel_book_call",
+        "title": "Cancel the booking journey",
+        "description": "Ends the journey with a reason."
+      },
+      {
+        "name": "start_site_visit",
+        "title": "Start a site visit",
+        "description": "Journey site-visit: say why you came."
+      },
+      {
+        "name": "submit_site_visit_report",
+        "title": "Report the site visit",
+        "description": "What you concluded about ElevIQ."
+      },
+      {
+        "name": "cancel_site_visit",
+        "title": "Cancel the site visit",
+        "description": "Ends the site visit with a reason."
+      },
+      {
+        "name": "get_journey",
+        "title": "Read a journey",
+        "description": "The current state of any journey."
       }
     ],
     "note": "Full input/output schemas are served live by the MCP server itself via tools/list — this card is a discovery pointer, not a schema mirror."
   },
   "rest_api": {
-    "base_url": "https://eleviq-booking-gateway.gateway-worker.workers.dev",
+    "base_url": "https://journeys.eleviq.solutions",
+    "discovery": "https://journeys.eleviq.solutions/.well-known/agent-journeys",
+    "openapi": [
+      "https://journeys.eleviq.solutions/journeys/price-estimate/openapi.json",
+      "https://journeys.eleviq.solutions/journeys/scope-request/openapi.json",
+      "https://journeys.eleviq.solutions/journeys/book-call/openapi.json",
+      "https://journeys.eleviq.solutions/journeys/site-visit/openapi.json"
+    ],
     "documentation_url": "https://eleviq.solutions/llms.txt"
-  },
-  "rate_limits": {
-    "read": "60 requests/minute/IP",
-    "write": "5 requests/minute/IP"
   }
 }

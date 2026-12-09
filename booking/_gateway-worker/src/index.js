@@ -46,7 +46,7 @@ const WELL_KNOWN = {
 const APPS_SCRIPT_URL =
   'https://script.google.com/macros/s/AKfycbyH4RMe-lfQrzbEmCRzDufaOzpUaYpmTTr1Ghn2AfpbCuijNYLUS1_2KJJIPwc2ycFMvQ/exec';
 
-const GATEWAY_VERSION = '2026-12-09-mcp-idempotency';
+const GATEWAY_VERSION = '2026-12-09-journeys-catalog';
 
 // Set per request in fetch(); holds the Worker bindings, including the
 // GATEWAY_SECRET that authenticates this Worker to the Apps Script
