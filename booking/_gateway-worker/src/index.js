@@ -46,7 +46,7 @@ const WELL_KNOWN = {
 const APPS_SCRIPT_URL =
   'https://script.google.com/macros/s/AKfycbyH4RMe-lfQrzbEmCRzDufaOzpUaYpmTTr1Ghn2AfpbCuijNYLUS1_2KJJIPwc2ycFMvQ/exec';
 
-const GATEWAY_VERSION = '2026-11-02-v1-nostore';
+const GATEWAY_VERSION = '2026-12-09-mcp-idempotency';
 
 // Set per request in fetch(); holds the Worker bindings, including the
 // GATEWAY_SECRET that authenticates this Worker to the Apps Script
@@ -153,7 +153,18 @@ function normalizeLang(value) {
 // `signedAgent` is the Web Bot Auth verdict from checkSignedAgent(), or null
 // for the common case of an unsigned request — it never affects the other
 // three signals, only adds a fourth when a signature was present and valid.
-function attributionFrom(request, declaredVia, signedAgent) {
+function attributionFrom(request, declaredVia, signedAgent, forwarded) {
+  // AI Journeys Navigator calls this gateway on behalf of the agent it
+  // serves: its own User-Agent says nothing about that agent, so it forwards
+  // what the agent's request showed (trusted only with GATEWAY_SECRET).
+  if (forwarded) {
+    return {
+      via: String(declaredVia || '').trim().slice(0, 120),
+      agent_ua: forwarded.agent_ua.slice(0, 250),
+      agent_verified: forwarded.agent_verified.slice(0, 120),
+      signed_agent: forwarded.signed_agent.slice(0, 120),
+    };
+  }
   const cf = request.cf || {};
   return {
     via: String(declaredVia || '').trim().slice(0, 120),
@@ -248,7 +259,8 @@ async function handleBook(request) {
   }
 
   const via = body.via || (fromForm ? 'html-form' : '');
-  const result = await submitThroughBackend(request, 'book', { slotId, name, email, topic, lang, via });
+  const idempotencyKey = body.idempotency_key || request.headers.get('Idempotency-Key') || '';
+  const result = await submitThroughBackend(request, 'book', { slotId, name, email, topic, lang, via, idempotencyKey });
 
   if (result.success) {
     return json({
@@ -316,9 +328,27 @@ async function handleWaitlist(request) {
 
 // Shared by the HTTP door and the MCP door: checks for a Web Bot Auth
 // signature, stamps attribution, and forwards to the Apps Script backend.
-async function submitThroughBackend(request, action, { slotId, name, email, topic, lang, via }) {
-  const signedAgent = await checkSignedAgent(request, ENV);
-  const attribution = attributionFrom(request, via, signedAgent);
+// Agent signals forwarded by a trusted caller (AI Journeys Navigator), or
+// null. Trusted only when the request carries `Authorization: Bearer
+// <GATEWAY_SECRET>`, so nobody else can claim to be a verified agent.
+async function trustedForward(request) {
+  const secret = (ENV && ENV.GATEWAY_SECRET) || '';
+  const auth = request.headers.get('Authorization') || '';
+  if (!secret || !auth.startsWith('Bearer ')) return null;
+  const given = new TextEncoder().encode(auth.slice(7));
+  const expected = new TextEncoder().encode(secret);
+  if (given.byteLength !== expected.byteLength || !crypto.subtle.timingSafeEqual(given, expected)) return null;
+  return {
+    agent_ua: request.headers.get('X-Agent-User-Agent') || '',
+    agent_verified: request.headers.get('X-Agent-Verified-Bot') || '',
+    signed_agent: request.headers.get('X-Agent-Signed') || '',
+  };
+}
+
+async function submitThroughBackend(request, action, { slotId, name, email, topic, lang, via, idempotencyKey }) {
+  const forwarded = await trustedForward(request);
+  const signedAgent = forwarded ? null : await checkSignedAgent(request, ENV);
+  const attribution = attributionFrom(request, via, signedAgent, forwarded);
   const result = await backendPost({
     action: action,
     // Proves to the Apps Script that this request really came through the
@@ -334,6 +364,9 @@ async function submitThroughBackend(request, action, { slotId, name, email, topi
     agent_ua: attribution.agent_ua,
     agent_verified: attribution.agent_verified,
     signed_agent: attribution.signed_agent,
+    // "Same request again": the Apps Script answers the earlier booking
+    // instead of booking twice, so a retry after a timeout is safe.
+    idempotency_key: cap(idempotencyKey, 80),
     // Never set the honeypot field — the backend silently discards
     // submissions that fill it.
     hp_check: '',
@@ -375,6 +408,7 @@ const MCP_TOOLS = [
         topic: { type: 'string', description: 'Optional: what the call should focus on.' },
         lang: { type: 'string', enum: ['en', 'fr'], description: 'Language for the confirmation email (default en).' },
         via: { type: 'string', description: 'Optional: your agent or product name (e.g. "claude", "gpt-agent"), for correct attribution. Same field as the REST /book endpoint. Defaults to "mcp".' },
+        idempotency_key: { type: 'string', maxLength: 80, description: 'Optional: a key unique to this booking request. Sending book_slot again with the same key and slot returns the earlier booking instead of booking twice, so retrying after a timeout is safe.' },
       },
       required: ['slotId', 'name', 'email'],
     },
@@ -476,7 +510,8 @@ async function mcpToolCall(request, params) {
     const text = free.length
       ? 'Bookable slots (use the id with book_slot):\n' + free.map((s) => '- ' + s.id + ' — ' + s.label).join('\n')
       : 'No free slots right now. Use the join_waitlist tool to put the user on the waitlist — they will be contacted by email as soon as a new slot opens.';
-    return { content: [{ type: 'text', text: text }] };
+    // The same slots as GET /slots, as data: id, label, taken.
+    return { content: [{ type: 'text', text: text }], structuredContent: { slots: data.slots || [] } };
   }
 
   if (params.name === 'join_waitlist') {
@@ -499,10 +534,12 @@ async function mcpToolCall(request, params) {
       const signedNote = result.signedAgent?.ok ? ' Signed with Web Bot Auth: ' + signedAgentLabel(result.signedAgent) + '.' : '';
       return {
         content: [{ type: 'text', text: 'Waitlist signup confirmed for ' + email + '. Matthias will reach out as soon as a new slot opens; a confirmation email was sent.' + signedNote }],
+        structuredContent: { success: true },
       };
     }
     return {
       content: [{ type: 'text', text: 'Waitlist signup failed: the backend rejected the input — check the email address.' }],
+      structuredContent: { success: false, reason: String(result.reason || 'invalid_input') },
       isError: true,
     };
   }
@@ -524,6 +561,7 @@ async function mcpToolCall(request, params) {
       topic: cap(args.topic, CAPS.topic),
       lang: normalizeLang(args.lang),
       via: cap(args.via, CAPS.via) || 'mcp',
+      idempotencyKey: args.idempotency_key,
     });
     if (result.success) {
       const signedNote = result.signedAgent?.ok ? ' Signed with Web Bot Auth: ' + signedAgentLabel(result.signedAgent) + '.' : '';
@@ -536,6 +574,7 @@ async function mcpToolCall(request, params) {
               '. To cancel or reschedule, reply to that email.' + signedNote,
           },
         ],
+        structuredContent: { success: true, slotId: slotId, label: result.label, ...(result.repeated ? { repeated: true } : {}) },
       };
     }
     const explain = {
@@ -545,6 +584,7 @@ async function mcpToolCall(request, params) {
     };
     return {
       content: [{ type: 'text', text: 'Booking failed: ' + (explain[result.reason] || 'unexpected backend answer (' + result.reason + '). The user can email hello@eleviq.solutions instead.') }],
+      structuredContent: { success: false, reason: String(result.reason || 'unknown') },
       isError: true,
     };
   }

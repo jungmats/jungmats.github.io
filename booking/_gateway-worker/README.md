@@ -15,6 +15,28 @@ requests/min/IP.
 The human booking page (`/booking/`) does **not** use the gateway — it
 keeps talking to the Apps Script directly.
 
+## Retries and AI Journeys Navigator (2026-12-09)
+
+- **Idempotency.** `book_slot` takes an optional `idempotency_key` argument
+  (REST `/book`: the `idempotency_key` field or an `Idempotency-Key` header)
+  and passes it to the Apps Script, which answers a repeated key for the same
+  slot with the earlier booking instead of booking twice. A retry after a
+  timeout is therefore safe.
+- **Structured results.** `list_slots` returns the slots as data
+  (`structuredContent.slots`: `id`, `label`, `taken`, as `GET /slots`);
+  `book_slot` returns `structuredContent` `{ success, slotId, label }`, or on
+  failure `{ success: false, reason }` (`taken`, `unknown_slot`,
+  `invalid_input`, `too_many_requests`, `write_not_confirmed`) with
+  `isError: true`; `join_waitlist` likewise.
+- **Forwarded attribution.** AI Journeys Navigator
+  (journeys.eleviq.solutions, journey `book-call`) calls the MCP server on
+  behalf of the agent it serves, so its own User-Agent says nothing about that
+  agent. It sends `Authorization: Bearer <GATEWAY_SECRET>` and the agent's
+  signals in `X-Agent-User-Agent`, `X-Agent-Verified-Bot` and
+  `X-Agent-Signed`; only with the right secret does the gateway record those
+  instead of the caller's own. The secret is the Apps Script's
+  `GATEWAY_SECRET`, stored here with `npx wrangler secret put GATEWAY_SECRET`.
+
 ## Web Bot Auth (agent-readiness checklist 4.1)
 
 Production port of the eleviq-lab Demo 1 pattern. `src/verify.js` checks any
