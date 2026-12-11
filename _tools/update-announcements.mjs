@@ -18,7 +18,7 @@
  * The latest newsletter edition from _data/news.json is added automatically, for
  * `settings.latest_article_days` days after its date (0 turns this off);
  * _tools/update-news.mjs runs this script after adding an edition. Announcements
- * show newest first.
+ * show newest first, at most `settings.max_shown` of them (the newest).
  *
  * Run it after editing announcements.json, and when an announcement should start
  * or has ended: a future announcement is not in the page until a run on or after its
@@ -63,6 +63,7 @@ for (const a of data.announcements) {
   for (const l of Object.keys(HOME)) if (!a.text?.[l]?.trim()) errors.push(`announcement "${a.id}": text needed in ${l}`);
 }
 if (!Number.isFinite(data.settings?.interval_seconds) || data.settings.interval_seconds < 3) errors.push("settings.interval_seconds must be a number >= 3");
+if (!Number.isInteger(data.settings?.max_shown) || data.settings.max_shown < 1) errors.push("settings.max_shown must be a whole number >= 1");
 if (errors.length) fail(`_data/announcements.json:\n  ${errors.join("\n  ")}`);
 
 /** The latest newsletter edition (from _data/news.json), shown for `settings.latest_article_days` days after it was published. */
@@ -85,9 +86,12 @@ function latestArticle() {
 }
 
 const article = latestArticle();
-const current = [...data.announcements, ...(article ? [article] : [])]
+const active = [...data.announcements, ...(article ? [article] : [])]
   .filter((a) => a.from <= TODAY && TODAY <= a.until)
   .sort((x, y) => (y.date ?? y.from).localeCompare(x.date ?? x.from));
+// At most `settings.max_shown`, the newest: more would take too long to rotate through.
+const current = active.slice(0, data.settings.max_shown);
+const leftOut = active.slice(data.settings.max_shown);
 
 function render(lang) {
   if (!current.length) return "";
@@ -129,6 +133,7 @@ if (CHECK) {
 } else {
   console.log(`${current.length} announcement(s) current on ${TODAY}${current.length ? `: ${current.map((a) => a.id).join(", ")}` : " (bar hidden)"}.`);
   console.log(changed.length ? `Updated ${changed.join(", ")}.` : "Pages already up to date.");
+  if (leftOut.length) console.log(`Current but not shown (only the newest ${data.settings.max_shown} are): ${leftOut.map((a) => a.id).join(", ")}.`);
   const upcoming = data.announcements.filter((a) => a.from > TODAY);
   if (upcoming.length) console.log(`Not started yet (run again on their start date): ${upcoming.map((a) => `${a.id} (${a.from})`).join(", ")}.`);
 }

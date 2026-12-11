@@ -1,6 +1,7 @@
 {
   "settings": {
     "interval_seconds": 6,
+    "max_shown": 4,
     "latest_article_days": 30
   },
   "announcements": [
