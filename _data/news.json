@@ -1,0 +1,65 @@
+{
+  "newsletter": {
+    "name": "Designing the Agentic Web",
+    "url": "https://www.linkedin.com/newsletters/designing-the-agentic-web-7512851407339839488/",
+    "description": {
+      "en": "My newsletter on how websites change when AI agents become users too: how they discover, understand, interact, transact and act for their users.",
+      "fr": "Ma newsletter (en anglais) sur la façon dont les sites web changent quand les agents IA deviennent eux aussi des utilisateurs : comment ils découvrent, comprennent, interagissent, achètent et agissent pour leurs utilisateurs."
+    }
+  },
+  "settings": {
+    "home": 3,
+    "per_page": 10,
+    "llms": 5
+  },
+  "articles": [
+    {
+      "id": "ai-agents-can-use-your-website-why-build-api-them-matthias-jung-knnce",
+      "title": "If AI Agents Can Use Your Website, Why Build an API for Them?",
+      "date": "2026-12-08",
+      "url": "https://www.linkedin.com/pulse/ai-agents-can-use-your-website-why-build-api-them-matthias-jung-knnce",
+      "intro": "Recently, I asked Instinct, my personal AI agent, to book a meeting on my website. It found the booking page, filled out the form and completed the reservation. I had previously built two dedicated interfaces for precisely this purpose: an HTTP API and an MCP server. Instinct used neither.",
+      "image": "images/articles/ai-agents-can-use-your-website-why-build-api-them-matthias-jung-knnce.jpg"
+    },
+    {
+      "id": "fragility-geo-matthias-jung-0pcfe",
+      "title": "The Fragility of GEO",
+      "date": "2026-11-30",
+      "url": "https://www.linkedin.com/pulse/fragility-geo-matthias-jung-0pcfe",
+      "intro": "Why we should optimize websites for AI decisions, not AI preferences",
+      "image": "images/articles/fragility-geo-matthias-jung-0pcfe.jpg"
+    },
+    {
+      "id": "click-currency-decline-matthias-jung-khl6e",
+      "title": "The Click: A Currency in Decline",
+      "date": "2026-11-25",
+      "url": "https://www.linkedin.com/pulse/click-currency-decline-matthias-jung-khl6e",
+      "intro": "How AI search is exposing the limitations of the traffic economy.",
+      "image": "images/articles/click-currency-decline-matthias-jung-khl6e.jpg"
+    },
+    {
+      "id": "advertising-agentic-web-who-wins-loses-what-comes-next-matthias-jung-se6pe",
+      "title": "Advertising in the Agentic Web: Who Wins, Who Loses, and What Comes Next?",
+      "date": "2026-11-17",
+      "url": "https://www.linkedin.com/pulse/advertising-agentic-web-who-wins-loses-what-comes-next-matthias-jung-se6pe",
+      "intro": "AI assistants are changing how people discover information, evaluate products and make purchasing decisions. What happens to the advertising revenue that finances independent websites, which alternatives are emerging, and could the result eventually be better advertising?",
+      "image": "images/articles/advertising-agentic-web-who-wins-loses-what-comes-next-matthias-jung-se6pe.jpg"
+    },
+    {
+      "id": "why-would-ai-agent-identify-itself-your-website-matthias-jung-khjpe",
+      "title": "Why Would an AI Agent Identify Itself to Your Website",
+      "date": "2026-11-06",
+      "url": "https://www.linkedin.com/pulse/why-would-ai-agent-identify-itself-your-website-matthias-jung-khjpe",
+      "intro": "AI agents can now prove who they are. Whether they have a reason to do so is a different question.",
+      "image": "images/articles/why-would-ai-agent-identify-itself-your-website-matthias-jung-khjpe.jpg"
+    },
+    {
+      "id": "your-next-best-customer-may-send-agent-click-matthias-jung-qzb5e",
+      "title": "Your Next Best Customer May Send an Agent, Not a Click",
+      "date": "2026-10-14",
+      "url": "https://www.linkedin.com/pulse/your-next-best-customer-may-send-agent-click-matthias-jung-qzb5e",
+      "intro": "Why AI visibility is only one part of designing websites for AI-assisted customer journeys.",
+      "image": "images/articles/your-next-best-customer-may-send-agent-click-matthias-jung-qzb5e.jpg"
+    }
+  ]
+}

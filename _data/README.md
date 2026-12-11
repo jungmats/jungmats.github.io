@@ -115,3 +115,36 @@ Credentials stay outside this public repo, in `~/.config/eleviq/google-reviews.j
    node _tools/update-reviews.mjs --locations
    ```
 6. `node _tools/update-reviews.mjs --dry-run`, then without `--dry-run`.
+
+# Articles from the LinkedIn newsletter
+
+`_data/news.json` holds the editions of the newsletter "Designing the Agentic Web". `_tools/update-news.mjs` writes from it:
+
+| File | Generated part |
+|--|--|
+| `articles/index.html`, `articles/page-N.html`, and the same under `fr/` | the whole page: `settings.per_page` articles each (title, date, intro, link), newest first, with `Blog` structured data |
+| `index.html`, `fr/index.html` | the newest `settings.home` titles, between `<!-- articles:begin -->` markers |
+| `llms.txt` | the "Articles" section (newest `settings.llms`, with intros) |
+| `sitemap.xml` | one entry per articles page |
+| `images/articles/<id>.jpg` | each article's cover, downloaded once from the newsletter page (800px wide), so visitors load nothing from LinkedIn |
+
+Never edit these by hand: change `news.json` and run `node _tools/update-news.mjs --render`.
+
+## After publishing an edition
+
+```bash
+node _tools/update-news.mjs --dry-run   # what is new on LinkedIn; writes nothing
+node _tools/update-news.mjs             # add it and update all pages
+node _tools/update-news.mjs --intro <id> --text "…"
+```
+
+The script reads the public newsletter page (it lists the latest 5 editions) as `eleviq-site-updater`. It cannot read the articles themselves, because LinkedIn refuses scripts there, so a new edition comes in without an intro, and the script prints the `--intro` command to run. The intro is the article's italic intro, or else its first paragraph. The id is the last part of the article URL.
+
+If LinkedIn stops serving the newsletter page, the script changes nothing and says so. Then add the edition by hand:
+
+```bash
+node _tools/update-news.mjs --add --url https://www.linkedin.com/pulse/<id> --title "…" --date YYYY-MM-DD --text "intro"
+node _tools/update-news.mjs --remove <id>
+```
+
+`node _tools/update-news.mjs --check` changes nothing and fails if a generated file is out of date.
