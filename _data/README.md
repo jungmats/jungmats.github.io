@@ -69,3 +69,49 @@ All other text on the pages (card descriptions, FAQ, "quoted from the site repor
 ## Why prices must be visible
 
 Google requires structured data to match what the page shows, and AI agents quote visible text most reliably. So a price goes into the JSON-LD only if it is also shown on the page, and the script makes sure it always is.
+
+# Google reviews on the home page
+
+`_data/reviews.json` holds the reviews shown in "What clients say" on `index.html` and `fr/index.html`, between `<!-- reviews:begin -->` and `<!-- reviews:end -->`. Never edit that part of the pages by hand: run `node _tools/update-reviews.mjs`.
+
+The pages show the newest `settings.show` reviews that have a text (cut at `max_chars`), rounded down to an even number because the cards sit two to a row (3 reviews → 2 cards), with the average rating and the count of all reviews. Reviews are not filtered by rating. While there are fewer than `min_count` reviews, the section is not shown at all. Reviewers appear as first name and initial only (see the privacy page). There is deliberately no `AggregateRating` structured data: Google does not accept ratings a business publishes about itself.
+
+## Update
+
+```bash
+node _tools/update-reviews.mjs --dry-run   # what is new on Google; writes nothing
+node _tools/update-reviews.mjs             # update reviews.json and both home pages
+node _tools/update-reviews.mjs --check     # no network; fails if a page is out of date
+```
+
+A sync mirrors Google: new and edited reviews come in, reviews deleted on Google go away. If the fetch fails, nothing is written.
+
+Without API access, add reviews by hand (copy them from Google), and remove them by id:
+
+```bash
+node _tools/update-reviews.mjs --add --author "Marie Dupont" --rating 5 --date 2026-11-20 --text "…"
+node _tools/update-reviews.mjs --remove manual-2026-11-20-marie-dupont
+```
+
+Once the API works, the first sync that returns reviews drops every review entered by hand (Google's list is complete) and lists what it dropped.
+
+`settings` and `links` are edited by hand; run `--render` afterwards. `links.write_review` is empty until you add `https://search.google.com/local/writereview?placeid=<your Place ID>` (find the Place ID with Google's Place ID Finder); then a "Leave a review" link appears.
+
+## One-time setup of the Google Business Profile API
+
+Credentials stay outside this public repo, in `~/.config/eleviq/google-reviews.json` (readable only by you).
+
+1. In Google Cloud Console, create a project and **request Business Profile API access** for it (Google's "Prerequisites" page for the Business Profile APIs links the form; the profile has to be verified). Until Google approves it, the APIs have a quota of 0 and every call fails.
+2. Enable *My Business Account Management API*, *My Business Business Information API* and *Google My Business API*.
+3. OAuth consent screen: type External, add yourself as a user, then **publish the app** ("In production"). In "Testing" mode Google expires the sign-in after 7 days. For an app only you use, no verification is needed: just click through the "unverified app" warning.
+4. Credentials → Create OAuth client ID → type **Desktop app**. Put its id and secret in the config file:
+   ```json
+   { "client_id": "….apps.googleusercontent.com", "client_secret": "…" }
+   ```
+   Or save the JSON file the console offers to download there as is (it has an `"installed"` key). Then `chmod 600` the file.
+5. Sign in with the Google account that manages the business, then find the location:
+   ```bash
+   node _tools/update-reviews.mjs --auth
+   node _tools/update-reviews.mjs --locations
+   ```
+6. `node _tools/update-reviews.mjs --dry-run`, then without `--dry-run`.
