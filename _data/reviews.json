@@ -1,0 +1,37 @@
+{
+  "settings": {
+    "show": 4,
+    "min_count": 3,
+    "max_chars": 300
+  },
+  "links": {
+    "all_reviews": "https://www.google.com/search?kgmid=/g/11nvy19jgh",
+    "write_review": ""
+  },
+  "reviews": [
+    {
+      "id": "manual-2026-11-26-pierre-abel",
+      "author": "Pierre A.",
+      "rating": 5,
+      "date": "2026-11-26",
+      "text": "Matthias a analysé mon site pour évaluer sa visibilité et son accessibilité par ChatGPT, Claude, etc... Le rapport est bien structuré et contient des recommandations concrètes et utiles. Cela m'a permis de mieux comprendre comment s'adapter aux nouveaux défis que présentent l'utilisation des IAs par les utilisateur finaux pour la visibilité de mes produits.",
+      "source": "manual"
+    },
+    {
+      "id": "manual-2026-11-22-tracy-leonetti",
+      "author": "Tracy L.",
+      "rating": 5,
+      "date": "2026-11-22",
+      "text": "Working with Matthias at ElevIQ helped us look at LBS from a different angle, clarify our positioning and identify blind spots in how we explain our business. The report was clear and easy to read, with useful suggestions such as an FAQ tailored to LBS. Developing the questions potential customers might ask an AI assistant was particularly helpful. A valuable exercise that would be worth repeating once we’ve made changes.",
+      "source": "manual"
+    },
+    {
+      "id": "manual-2026-10-15-jorg-nonnenmacher",
+      "author": "Jörg N.",
+      "rating": 5,
+      "date": "2026-10-15",
+      "text": "ElevIQ analyzed how AI assistants interact with our website, primeneural.net, and identified concrete opportunities to improve how they understand our technology and guide potential customers. The findings were useful and actionable, giving me a clear picture of what needs improving. I particularly appreciated the practical recommendations and the focus on the actual customer journey rather than generic SEO advice. A valuable outside perspective on how AI assistants interact with our website!",
+      "source": "manual"
+    }
+  ]
+}
