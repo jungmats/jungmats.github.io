@@ -6,7 +6,8 @@
  *   disappears when none is left (the page is static: the next run of the tool
  *   removes it from the HTML);
  * - several announcements rotate, one at a time, with a fade. Rotation stops while
- *   the pointer or keyboard focus is on the bar, and a button pauses it for good.
+ *   the pointer or keyboard focus is on the bar, and a button added to the NEWS
+ *   badge pauses it for good.
  *   Visitors who ask their system to reduce motion get no rotation: all show.
  */
 (function () {
@@ -49,7 +50,14 @@
   button.className = 'announcements-pause';
   button.setAttribute('aria-label', labels.pause);
   button.textContent = '❚❚';
-  bar.appendChild(button);
+  // The control sits in the NEWS badge, as its second half: [ NEWS | ❚❚ ].
+  var badge = bar.querySelector('.announcements-badge');
+  if (badge) {
+    badge.classList.add('has-control');
+    badge.appendChild(button);
+  } else {
+    bar.appendChild(button);
+  }
   button.addEventListener('click', function () {
     paused = !paused;
     button.textContent = paused ? '▶' : '❚❚';

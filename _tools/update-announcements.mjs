@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Writes the announcement bar at the top of the content column of the home pages (EN/FR), from
+ * Writes the announcement bar (a strip above the header) of the home pages (EN/FR), from
  * _data/announcements.json, between <!-- announcements:begin --> and
  * <!-- announcements:end -->.
  *
@@ -100,18 +100,18 @@ function render(lang) {
       const date = a.date ?? a.from;
       const when = new Intl.DateTimeFormat(lang, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`));
       const link = a.link?.[lang] ? ` <a href="${esc(a.link[lang])}">${esc(a.link_text?.[lang] ?? MORE[lang])}</a>` : "";
-      return `          <li data-until="${a.until}"><time datetime="${date}">${esc(when)}</time> <span class="announcement-text">${esc(a.text[lang])}</span>${link}</li>`;
+      return `      <li data-until="${a.until}"><time datetime="${date}">${esc(when)}</time> <span class="announcement-text">${esc(a.text[lang])}</span>${link}</li>`;
     })
     .join("\n");
   return `
-      <div class="announcements" role="region" aria-label="${LABEL[lang]}" data-interval="${data.settings.interval_seconds}">
-        <span class="announcements-badge">${MEGAPHONE}${BADGE[lang]}</span>
-        <ul>
+  <div class="announcements" role="region" aria-label="${LABEL[lang]}" data-interval="${data.settings.interval_seconds}">
+    <span class="announcements-badge">${MEGAPHONE}${BADGE[lang]}</span>
+    <ul>
 ${items}
-        </ul>
-      </div>
-      <script src="/announcements.js" defer></script>
-      `;
+    </ul>
+  </div>
+  <script src="/announcements.js" defer></script>
+  `;
 }
 
 const MARKERS = /(<!-- announcements:begin[^>]*-->)[\s\S]*?(<!-- announcements:end -->)/;
