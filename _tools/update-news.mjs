@@ -593,6 +593,8 @@ if (opt.add) {
 
 const written = apply(data, true);
 console.log(written.length ? `Updated ${written.join(", ")}.` : "Files already up to date.");
+// The announcement bar on the home pages shows the latest edition: refresh it too.
+execFileSync(process.execPath, [join(dirname(fileURLToPath(import.meta.url)), "update-announcements.mjs")], { stdio: "inherit", env: { ...process.env, SITE_ROOT: ROOT } });
 const missing = missingIntros();
 if (missing.length) {
   console.log(`\nNo intro yet (shown without one on the articles pages):`);

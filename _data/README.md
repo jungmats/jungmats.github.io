@@ -148,3 +148,17 @@ node _tools/update-news.mjs --remove <id>
 ```
 
 `node _tools/update-news.mjs --check` changes nothing and fails if a generated file is out of date.
+
+# Announcement bar on the home pages
+
+`_data/announcements.json` holds short announcements shown in a "News" bar on `index.html` and `fr/index.html`, below the first tile, between `<!-- announcements:begin -->` markers. Each has an `id`, a publication `date` shown in front of the text (defaults to `from`), `from` and `until` dates for when it is shown (both included), a `text` in `en` and `fr`, and optionally a `link` per language (relative to the home page, e.g. `booking/`) with its label in `link_text` (default "Learn more" / "En savoir plus"). `settings.interval_seconds` sets how long each one shows when several rotate. The latest newsletter edition (from `news.json`) is added automatically for `settings.latest_article_days` days after its date (0 turns it off); `update-news.mjs` refreshes the bar when it adds an edition. Announcements show newest first.
+
+```bash
+node _tools/update-announcements.mjs           # write the bar for today
+node _tools/update-announcements.mjs --check   # fails if the pages don't match today's announcements
+```
+
+- With no current announcement, the bar is not in the page at all.
+- The text is in the HTML, so search engines and AI assistants read it. `/announcements.js` only rotates several announcements for people (with a pause button; not for visitors who ask their system to reduce motion) and hides an announcement whose `until` date has passed.
+- The site is static: run the script after editing the file, on the start date of a future announcement (it isn't in the page before), and after one ends (to take it out of the HTML; visitors already don't see it).
+- Prices are generated elsewhere: don't put a price in an announcement.

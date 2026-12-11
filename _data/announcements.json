@@ -1,0 +1,44 @@
+{
+  "settings": {
+    "interval_seconds": 6,
+    "latest_article_days": 30
+  },
+  "announcements": [
+    {
+      "id": "cannes-february",
+      "date": "2026-12-11",
+      "from": "2026-12-11",
+      "until": "2027-02-11",
+      "text": {
+        "en": "We are visiting the World AI Cannes Festival on February 10–11!",
+        "fr": "Nous serons au World AI Cannes Festival les 10 et 11 février !"
+      },
+      "link": {
+        "en": "https://waicf.com/",
+        "fr": "https://waicf.com/"
+      },
+      "link_text": {
+        "en": "Come join us",
+        "fr": "Rejoignez-nous"
+      }
+    },
+    {
+      "id": "readiness-analysis",
+      "date": "2026-12-02",
+      "from": "2026-12-02",
+      "until": "2027-01-31",
+      "text": {
+        "en": "Announcing the AI Readiness Analysis: find out how AI assistants see your website.",
+        "fr": "Nouveau : l’Analyse de préparation IA, pour savoir comment les assistants IA voient votre site."
+      },
+      "link": {
+        "en": "services/ai-agent-readiness.html",
+        "fr": "services/ai-agent-readiness.html"
+      },
+      "link_text": {
+        "en": "Learn more",
+        "fr": "En savoir plus"
+      }
+    }
+  ]
+}
