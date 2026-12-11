@@ -27,6 +27,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { versioned } from "./version-assets.mjs";
 
 const ROOT = process.env.SITE_ROOT ?? join(dirname(fileURLToPath(import.meta.url)), "..");
 const DATA = join(ROOT, "_data/announcements.json");
@@ -110,7 +111,7 @@ function render(lang) {
 ${items}
     </ul>
   </div>
-  <script src="/announcements.js" defer></script>
+  <script src="${versioned("/announcements.js")}" defer></script>
   `;
 }
 

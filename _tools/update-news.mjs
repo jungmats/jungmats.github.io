@@ -39,6 +39,7 @@ import { dirname, join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import { versioned } from "./version-assets.mjs";
 
 const ROOT = process.env.SITE_ROOT ?? join(dirname(fileURLToPath(import.meta.url)), "..");
 const DATA = join(ROOT, "_data/news.json");
@@ -245,13 +246,13 @@ function renderPage(d, lang, n, total, items) {
 <!-- ${GENERATED} -->
 <html lang="${lang}">
 <head>
-  <script src="/lang.js"></script>
+  <script src="${versioned("/lang.js")}"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>${esc(t.pageTitle(n))}</title>
   <meta name="description" content="${esc(desc)}">
   <link rel="canonical" href="${self}">
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="${versioned("/styles.css")}">
   <link rel="icon" type="image/png" sizes="32x32" href="/eleviq-favicon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/eleviq-favicon-16.png">
   <link rel="alternate" hreflang="en" href="${alt("en")}">
