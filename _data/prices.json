@@ -1,6 +1,6 @@
 {
   "$comment": "Public ElevIQ list prices: the website's subset of ~/Documents/Consulting/consulting-methodology/price-list.md. How to update: _data/README.md. After any change, run `node _tools/build-prices.mjs` (writes the JSON-LD, the visible prices, llms.txt, and a copy of this file plus the journey definitions into ~/Code/ai-journeys-navigator/instances/eleviq, which must then be deployed). Only offers that are shown on the website belong here.",
-  "as_of": "2026-12-03",
+  "as_of": "2026-12-14",
   "currency": "EUR",
   "vat_included": false,
   "organization": "https://eleviq.solutions/#organization",
@@ -48,6 +48,25 @@
         "implementation-kit",
         "implementation-done-for-you"
       ]
+    },
+    {
+      "id": "ai-journeys-navigator",
+      "pages": {
+        "en": "/services/ai-journeys-navigator.html",
+        "fr": "/fr/services/ai-journeys-navigator.html"
+      },
+      "name": {
+        "en": "AI Journeys Navigator",
+        "fr": "AI Journeys Navigator"
+      },
+      "description": {
+        "en": "Let AI assistants book, request quotes and get prices from you, on behalf of your customers. You set the rules and see the results, with the AI Journeys Navigator from ElevIQ Solutions.",
+        "fr": "Permettez aux assistants IA de réserver, de demander un devis et d'obtenir vos prix pour le compte de vos clients. Vous fixez les règles et vous voyez les résultats, avec AI Journeys Navigator d'ElevIQ Solutions."
+      },
+      "catalog": {
+        "en": "Pricing",
+        "fr": "Tarifs"
+      }
     },
     {
       "id": "agentic-web-monetization",
@@ -166,6 +185,38 @@
       "from": false,
       "unit": "month",
       "minimum_months": 3,
+      "estimate": false
+    },
+    {
+      "id": "navigator-installation",
+      "service": "ai-journeys-navigator",
+      "name": {
+        "en": "AI Journeys Navigator: installation",
+        "fr": "AI Journeys Navigator : installation"
+      },
+      "summary": {
+        "en": "Installed on your own domain and tested, with your dashboard, one customer journey of your choice connected to your system, and a feedback journey.",
+        "fr": "Installation sur votre propre domaine, tests compris, avec votre tableau de bord, un parcours client de votre choix connecté à votre système et un parcours de retour d'information."
+      },
+      "price": 299,
+      "from": false,
+      "unit": "once",
+      "estimate": false
+    },
+    {
+      "id": "navigator-support",
+      "service": "ai-journeys-navigator",
+      "name": {
+        "en": "AI Journeys Navigator: support",
+        "fr": "AI Journeys Navigator : support"
+      },
+      "summary": {
+        "en": "Up to 10 customer journeys, new versions of the Navigator and support by email.",
+        "fr": "Jusqu'à 10 parcours clients, les nouvelles versions du Navigator et une assistance par e-mail."
+      },
+      "price": 29,
+      "from": false,
+      "unit": "month",
       "estimate": false
     },
     {

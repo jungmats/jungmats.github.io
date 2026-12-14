@@ -804,6 +804,114 @@ header.hero .hero-sub {
   grid-column: 1 / -1;
 }
 
+/* Lists inside pricing cards (AI Journeys Navigator) */
+.offering-card .included {
+  margin: 0.75rem 0 0;
+  padding: 0.6rem 0 0 1.1rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.95rem;
+  color: var(--text-muted);
+}
+
+.offering-card .included li {
+  margin: 0.3rem 0;
+}
+
+/* Screenshot carousel: slides scroll sideways and snap, so it works by swipe or
+   keyboard without JavaScript; the page's script adds the buttons. */
+.carousel {
+  max-width: 560px;
+  margin: 1.25rem auto 0;
+}
+
+.carousel-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  border-radius: 14px;
+}
+
+.carousel-track::-webkit-scrollbar {
+  display: none;
+}
+
+.carousel:not(.has-controls) .carousel-track {
+  scrollbar-width: auto;
+}
+
+.carousel-track:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+.carousel-slide {
+  flex: 0 0 100%;
+  margin: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.carousel-slide a {
+  display: block;
+}
+
+/* Same shape for every screenshot; a taller one is cut at the bottom (the link opens it in full). */
+.carousel-slide img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 613 / 724;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 14px;
+}
+
+.carousel-slide figcaption {
+  padding: 0.75rem 0.25rem 0;
+  font-size: 0.9rem;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.carousel-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.carousel-controls[hidden] {
+  display: none;
+}
+
+.carousel-controls button {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 2px solid var(--cyan);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--heading-color);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.carousel-controls button:disabled {
+  border-color: var(--border);
+  opacity: 0.5;
+  cursor: default;
+}
+
+.carousel-controls button:focus-visible {
+  outline: 2px solid var(--heading-color);
+  outline-offset: 2px;
+}
+
 /* Photo banner across the top of a tile */
 .tile-photo {
   margin: -1.5rem -1.75rem 1.5rem;
