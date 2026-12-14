@@ -568,6 +568,10 @@ header.hero .hero-sub {
   border-top-color: var(--blue);
 }
 
+.offering-card.accent-green {
+  border-top-color: #3fae6a;
+}
+
 @media (prefers-color-scheme: dark) {
   .offering-card.accent-petrol {
     border-top-color: #2a9aa8;
