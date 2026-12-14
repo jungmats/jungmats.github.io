@@ -6,6 +6,24 @@
   },
   "announcements": [
     {
+      "id": "navigator-launch",
+      "date": "2026-12-14",
+      "from": "2026-12-14",
+      "until": "2027-01-31",
+      "text": {
+        "en": "Announcing AI Journeys Navigator: let AI assistants book and request quotes for your customers.",
+        "fr": "Lancement d’AI Journeys Navigator : les assistants IA réservent et agissent pour vos clients."
+      },
+      "link": {
+        "en": "services/ai-journeys-navigator.html",
+        "fr": "services/ai-journeys-navigator.html"
+      },
+      "link_text": {
+        "en": "Learn more",
+        "fr": "En savoir plus"
+      }
+    },
+    {
       "id": "cannes-february",
       "date": "2026-12-11",
       "from": "2026-12-11",
