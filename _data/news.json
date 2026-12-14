@@ -14,6 +14,14 @@
   },
   "articles": [
     {
+      "id": "does-your-website-need-its-own-ai-agent-matthias-jung-4jvje",
+      "title": "Does Your Website Need Its Own AI Agent?",
+      "date": "2026-12-14",
+      "url": "https://www.linkedin.com/pulse/does-your-website-need-its-own-ai-agent-matthias-jung-4jvje",
+      "intro": "Does your website need its own AI agent to interact with your customers' AI assistants? In the latest edition of Designing the Agentic Web, I explore the available solutions, their potential benefits, costs and limitations.",
+      "image": "images/articles/does-your-website-need-its-own-ai-agent-matthias-jung-4jvje.jpg"
+    },
+    {
       "id": "ai-agents-can-use-your-website-why-build-api-them-matthias-jung-knnce",
       "title": "If AI Agents Can Use Your Website, Why Build an API for Them?",
       "date": "2026-12-08",
