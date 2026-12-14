@@ -4,7 +4,7 @@
 
   <url>
     <loc>https://eleviq.solutions/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://eleviq.solutions/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://eleviq.solutions/fr/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://eleviq.solutions/"/>
@@ -12,7 +12,7 @@
 
   <url>
     <loc>https://eleviq.solutions/fr/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://eleviq.solutions/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://eleviq.solutions/fr/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://eleviq.solutions/"/>
@@ -48,6 +48,22 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://eleviq.solutions/services/ai-customer-journey-design.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://eleviq.solutions/fr/services/ai-customer-journey-design.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://eleviq.solutions/services/ai-customer-journey-design.html"/>
+  </url>
+
+  <url>
+    <loc>https://eleviq.solutions/services/ai-journeys-navigator.html</loc>
+    <lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://eleviq.solutions/services/ai-journeys-navigator.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://eleviq.solutions/fr/services/ai-journeys-navigator.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://eleviq.solutions/services/ai-journeys-navigator.html"/>
+  </url>
+
+  <url>
+    <loc>https://eleviq.solutions/fr/services/ai-journeys-navigator.html</loc>
+    <lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://eleviq.solutions/services/ai-journeys-navigator.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://eleviq.solutions/fr/services/ai-journeys-navigator.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://eleviq.solutions/services/ai-journeys-navigator.html"/>
   </url>
 
   <url>
@@ -105,7 +121,7 @@
 
   <url>
     <loc>https://eleviq.solutions/about.html</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://eleviq.solutions/about.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://eleviq.solutions/fr/about.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://eleviq.solutions/about.html"/>
@@ -113,7 +129,7 @@
 
   <url>
     <loc>https://eleviq.solutions/fr/about.html</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://eleviq.solutions/about.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://eleviq.solutions/fr/about.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://eleviq.solutions/about.html"/>
