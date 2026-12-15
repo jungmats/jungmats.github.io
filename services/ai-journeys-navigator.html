@@ -146,7 +146,8 @@
           <li><b>Action:</b> we enable AI assistants to act on your customers' behalf, for example to make a booking, request a quote or get a price.</li>
           <li><b>Simple integration:</b> our system works with your existing booking, quote or enquiry tools. No website rebuild needed.</li>
           <li><b>Control:</b> your rules define what AI assistants are allowed to do, and what level of authentication each action requires.</li>
-          <li><b>Insight:</b> our dashboard shows what your customers ask for, where journeys break off, and what to optimize to reach your KPIs.</li>
+          <li><b>Reliability:</b> each booking or request goes through exactly once. If a connection times out and the AI assistant tries again, nothing is booked or charged twice (idempotency).</li>
+          <li><b>Insight:</b> no more silent failures. Our dashboard shows what your customers ask for, where journeys break off, and what to optimize to reach your KPIs.</li>
           <li><b>Ownership:</b> our system runs in your own account. Your data belongs to you, and everything keeps running even if you end the support.</li>
         </ul>
       </section>
@@ -218,6 +219,10 @@
         <details class="faq">
           <summary>How is this different from a chatbot?</summary>
           <p>A chatbot talks to visitors on your website. The Navigator serves the AI assistant your customer already uses, wherever the conversation takes place.</p>
+        </details>
+        <details class="faq">
+          <summary>What if something goes wrong along the way?</summary>
+          <p>Every step that books or sends something carries its own unique key (idempotency), so an AI assistant that retries after a timeout can't create a double booking or a double charge. And when an AI assistant stops halfway, you see where and why, instead of a silent failure that never shows up in your logs.</p>
         </details>
       </section>
 

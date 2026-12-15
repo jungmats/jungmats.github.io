@@ -146,7 +146,8 @@
           <li><b>Action&nbsp;:</b> nous permettons aux assistants IA d'agir pour le compte de vos clients, par exemple pour réserver, demander un devis ou obtenir un prix.</li>
           <li><b>Intégration simple&nbsp;:</b> notre système fonctionne avec vos outils actuels de réservation, de devis ou de demandes. Aucune refonte de votre site n'est nécessaire.</li>
           <li><b>Contrôle&nbsp;:</b> vos règles définissent ce que les assistants IA ont le droit de faire, et le niveau d'authentification requis pour chaque action.</li>
-          <li><b>Visibilité&nbsp;:</b> notre tableau de bord montre ce que vos clients demandent, où les parcours s'interrompent et ce qu'il faut optimiser pour atteindre vos KPI.</li>
+          <li><b>Fiabilité&nbsp;:</b> chaque réservation ou demande n'est traitée qu'une seule fois. Si une connexion expire et que l'assistant IA réessaie, rien n'est réservé ni facturé deux fois (idempotence).</li>
+          <li><b>Visibilité&nbsp;:</b> fini les échecs silencieux. Notre tableau de bord montre ce que vos clients demandent, où les parcours s'interrompent et ce qu'il faut optimiser pour atteindre vos KPI.</li>
           <li><b>Indépendance&nbsp;:</b> notre système fonctionne dans votre propre compte. Vos données vous appartiennent, et tout continue de fonctionner même si vous arrêtez le support.</li>
         </ul>
       </section>
@@ -218,6 +219,10 @@
         <details class="faq">
           <summary>En quoi est-ce différent d'un chatbot&nbsp;?</summary>
           <p>Un chatbot parle aux visiteurs de votre site. Le Navigator sert l'assistant IA que votre client utilise déjà, où que la conversation ait lieu.</p>
+        </details>
+        <details class="faq">
+          <summary>Et si quelque chose se passe mal en cours de route&nbsp;?</summary>
+          <p>Chaque étape qui réserve ou envoie quelque chose porte sa propre clé unique (idempotence)&nbsp;: un assistant IA qui réessaie après une expiration ne peut pas créer de double réservation ni de double facturation. Et quand un assistant IA s'arrête en cours de route, vous voyez où et pourquoi, au lieu d'un échec silencieux qui n'apparaît jamais dans vos journaux.</p>
         </details>
       </section>
 
