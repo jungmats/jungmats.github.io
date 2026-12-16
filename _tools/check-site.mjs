@@ -225,8 +225,8 @@ await Promise.all(
 /* -------------------------------------------------------------- report */
 
 const text = [
-  ...errors.map((e) => `✗ ${e}`),
-  ...warnings.map((w) => `! ${w}`),
+  ...errors.map((e) => `❌ ${e}`),
+  ...warnings.map((w) => `⚠️ ${w}`),
 ].join("\n");
 
 function notify(title, message) {
@@ -245,10 +245,10 @@ if (HOOK) {
   // a short line in the terminal every time, details when there is something to see
   const plural = (n, w) => `${n} ${w}${n > 1 ? "s" : ""}`;
   const summary = errors.length
-    ? `✗ site checks: ${plural(errors.length, "problem")}${warnings.length ? `, ${plural(warnings.length, "note")}` : ""}`
+    ? `❌ site checks: ${plural(errors.length, "problem")}${warnings.length ? `, ${plural(warnings.length, "note")}` : ""}`
     : warnings.length
-      ? `✓ site checks passed, ${plural(warnings.length, "note")}`
-      : "✓ site checks passed";
+      ? `⚠️ site checks passed, ${plural(warnings.length, "note")}`
+      : "✅ site checks passed";
   console.log(JSON.stringify({ systemMessage: text ? `${summary}\n${text}` : summary }));
   if (errors.length || warnings.length) {
     const first = (errors[0] ?? warnings[0]).split("\n")[0];
@@ -257,6 +257,6 @@ if (HOOK) {
     notify(title, first + more);
   }
 } else {
-  console.log(text || "check-site: all good.");
+  console.log(text || "✅ check-site: all good.");
   if (errors.length) process.exitCode = 1;
 }
