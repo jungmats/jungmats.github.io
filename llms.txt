@@ -72,7 +72,7 @@ Latest:
 
 ## For AI assistants: what you can do here
 
-If you are an AI assistant acting for a user, there are four things you can do. Each is a journey on ElevIQ's journey service, available both as an HTTP API and as MCP tools. None needs an account.
+If you are an AI assistant acting for a user, there are four things you can do. Each is a journey on ElevIQ's journey service, available as an HTTP API, as MCP tools, and on this website's pages as WebMCP tools. None needs an account.
 
 | Your user wants to… | Journey | Personal data | What happens |
 |---|---|---|---|
@@ -100,6 +100,7 @@ Only send your user's name and email (scope request, booking, or the email at th
   - `book-call`: `start_book_call`, `list_call_slots`, `book_call_slot`, `cancel_book_call`
   - `site-visit`: `start_site_visit`, `submit_site_visit_report`, `cancel_site_visit`
   - `get_journey` reads any journey. Each start tool takes the intent fields below and returns a `journey_id`; every result names the tools to call next (`next_steps[].tool`, `cancel_tool`).
+- **WebMCP** (for assistants working in the user's browser): the pages of eleviq.solutions register the same tools with `document.modelContext` (script https://journeys.eleviq.solutions/webmcp.js; the booking page offers only `book-call`).
 
 Use only these addresses. Every response says what to do next, so the descriptions above and the notes below are all you need.
 
