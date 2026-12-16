@@ -162,3 +162,16 @@ node _tools/update-announcements.mjs --check   # fails if the pages don't match 
 - The text is in the HTML, so search engines and AI assistants read it. `/announcements.js` only rotates several announcements for people (with a pause button; not for visitors who ask their system to reduce motion) and hides an announcement whose `until` date has passed.
 - The site is static: run the script after editing the file, on the start date of a future announcement (it isn't in the page before), and after one ends (to take it out of the HTML; visitors already don't see it).
 - Prices are generated elsewhere: don't put a price in an announcement.
+
+# Sitemap dates
+
+`_tools/update-lastmod.mjs` keeps the `<lastmod>` dates in `sitemap.xml` true. A page's date changes only when its text changes: its title, its meta description and the visible text, without the shared header and footer. Markup, scripts, asset versions and icons don't count. Search engines stop trusting `lastmod` on sites where it moves for nothing. `_data/lastmod.json` stores a fingerprint of each page's text and its date. A page that is new to that file gets the date of the commit that introduced its current text.
+
+It runs by itself as a Claude Code Stop hook (`.claude/settings.json`). By hand:
+
+```bash
+node _tools/update-lastmod.mjs           # update lastmod.json and sitemap.xml
+node _tools/update-lastmod.mjs --check   # fails if a date is out of date
+```
+
+The articles entries in `sitemap.xml` are left to `update-news.mjs`. A new page needs its own `<url>` entry in `sitemap.xml`. The tool fills in the date.
