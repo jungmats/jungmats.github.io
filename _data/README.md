@@ -167,7 +167,7 @@ node _tools/update-announcements.mjs --check   # fails if the pages don't match 
 
 `_tools/update-lastmod.mjs` keeps the `<lastmod>` dates in `sitemap.xml` true. A page's date changes only when its text changes: its title, its meta description and the visible text, without the shared header and footer. Markup, scripts, asset versions and icons don't count. Search engines stop trusting `lastmod` on sites where it moves for nothing. `_data/lastmod.json` stores a fingerprint of each page's text and its date. A page that is new to that file gets the date of the commit that introduced its current text.
 
-It runs by itself as a Claude Code Stop hook (`.claude/settings.json`). By hand:
+`_tools/check-site.mjs --hook` runs it after every Claude Code turn (see below). By hand:
 
 ```bash
 node _tools/update-lastmod.mjs           # update lastmod.json and sitemap.xml
@@ -175,3 +175,27 @@ node _tools/update-lastmod.mjs --check   # fails if a date is out of date
 ```
 
 The articles entries in `sitemap.xml` are left to `update-news.mjs`. A new page needs its own `<url>` entry in `sitemap.xml`. The tool fills in the date.
+
+# Product feed (ChatGPT Business Hub)
+
+`feeds/openai-product-feed.jsonl` and `feeds/openai-product-feed.csv` are served at https://eleviq.solutions/feeds/ for the ChatGPT Business Hub ([format](https://developers.openai.com/commerce/specs/file-upload/products)). `node _tools/build-prices.mjs` writes them from `_data/product-feed.json` (titles, descriptions, pages, images) and `_data/prices.json` (prices). Each item's `offer` gives its price, and `{price:<offer-id>}` in a description becomes that offer's price (e.g. `490 EUR`). So a price change reaches the feed like every other price. Never edit the feed files by hand. JSONL needs exactly one product per line.
+
+The texts come from `shared/product-feed/build_feed.py` in the consulting-methodology repository. Copy changes made there into `product-feed.json`, with prices as `{price:…}`.
+
+# Site checks
+
+`node _tools/check-site.mjs` checks the whole site and exits 1 on a problem:
+
+- the `--check` of every generator: `version-assets`, `build-prices` (incl. the product feed), `update-news`, `update-announcements`, `update-reviews`, `update-lastmod`;
+- the product feed has one product per line, and its URLs and images exist;
+- every JSON-LD block parses; every internal link and image exists (pages and `llms.txt`);
+- every public page is in `sitemap.xml`, and no `noindex` page is;
+- `lang.js` is loaded exactly by the pages with a `.lang-switch` link, and that link has `hreflang`;
+- every ElevIQ page's footer links to About, Contact, Privacy, Articles and `llms.txt`;
+- the Contact tile of the home pages matches the first tile of `contact.html` (same in French).
+
+`voilo/`, `tools/`, `applications.html` and `privacy_medichecker.html` are not part of the ElevIQ pages: they need no sitemap entry and no footer (`OUTSIDE` in the script).
+
+It also warns when the public offer texts in the consulting-methodology repository (`_data/offer-sync.json`) changed after the last copy to the website. After copying them, run `node _tools/check-site.mjs --mark-offers-synced`.
+
+It runs as a Claude Code Stop hook (`.claude/settings.json`, local only: `.claude/` is not in the repo) with `--hook`. It updates the sitemap dates. If something is wrong or changed, it reports it in Claude Code and as a macOS notification. It never changes anything else.

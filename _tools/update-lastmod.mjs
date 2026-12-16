@@ -106,7 +106,8 @@ function run({ check }) {
     else if (rec) date = today();
     else date = dateFromHistory(file, fp);
     next[file] = { text: fp, date };
-    if (date !== old || !rec || rec.text !== fp) changed.push(`${file} ${old} → ${date}`);
+    if (date !== old) changed.push(`${file} ${old} → ${date}`);
+    else if (!rec || rec.text !== fp) changed.push(`${file} text changed (date stays ${date})`);
     return `${pre}${date}${post}`;
   });
 

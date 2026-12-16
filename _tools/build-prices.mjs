@@ -16,7 +16,9 @@
  *   _data/prices.json, which the Worker reads at build time, plus the option
  *   enums of price-estimate.json and the services list of site-visit.json.
  *   Deploy it afterwards: `INSTANCE=eleviq npm run deploy` in that repository;
- * - llms.txt: the "List prices" section between <!-- prices:begin --> and <!-- prices:end -->.
+ * - llms.txt: the "List prices" section between <!-- prices:begin --> and <!-- prices:end -->;
+ * - feeds/openai-product-feed.jsonl and .csv: the product feed for the ChatGPT Business Hub,
+ *   from _data/product-feed.json (texts) and the offers' prices.
  *
  * A service can also show offers that belong to another service (`shows`, e.g.
  * implementation, which serves several services): their prices and offer nodes
@@ -290,6 +292,52 @@ update("llms.txt", (text, rel) => {
   }
   return text.replace(re, () => out.join("\n"));
 });
+
+/* Product feed for the ChatGPT Business Hub, from _data/product-feed.json. */
+const feed = JSON.parse(readFileSync(join(ROOT, "_data/product-feed.json"), "utf8"));
+const feedPrice = (o) => `${o.price.toFixed(2)} ${data.currency}`; // "99.00 EUR"
+const local = (path) => existsSync(join(ROOT, path.endsWith("/") ? path + "index.html" : path));
+const feedRows = feed.items.map((item) => {
+  const at = `product-feed.json: item "${item.item_id}"`;
+  const o = data.offers.find((x) => x.id === item.offer);
+  if (!o) errors.push(`${at}: unknown offer "${item.offer}"`);
+  const description = item.description.replace(/\{price:([a-z0-9-]+)\}/g, (m, id) => {
+    const p = data.offers.find((x) => x.id === id);
+    if (!p) errors.push(`${at}: {price:${id}} names an unknown offer`);
+    return p ? `${p.price} ${data.currency}` : m;
+  });
+  for (const path of [item.page, item.image, ...(item.additional_images ?? [])]) {
+    if (!local(path)) errors.push(`${at}: ${path} does not exist`);
+  }
+  if (item.title.length > 150) errors.push(`${at}: title longer than 150 characters`);
+  if (description.length > 5000) errors.push(`${at}: description longer than 5000 characters`);
+  if (/[{}—]/.test(item.title + description)) errors.push(`${at}: title or description contains { } or an em dash`);
+  const row = {
+    ...feed.common,
+    ...item,
+    description,
+    url: data.site + item.page,
+    seller_url: data.site + "/",
+    image_url: data.site + item.image,
+    ...(item.additional_images ? { additional_image_urls: item.additional_images.map((p) => data.site + p) } : {}),
+    price: o ? feedPrice(o) : "",
+  };
+  return Object.fromEntries(feed.columns.filter((c) => c in row).map((c) => [c, row[c]]));
+});
+const csvCell = (v) => {
+  if (v === undefined || v === null) return "";
+  const s = typeof v === "boolean" ? String(v) : Array.isArray(v) ? v.join(",") : typeof v === "object" ? JSON.stringify(v) : String(v);
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+};
+const generated = (rel, after) => {
+  const file = join(ROOT, rel);
+  if (!existsSync(file) || readFileSync(file, "utf8") !== after) changed.push({ rel, file, after });
+};
+generated("feeds/openai-product-feed.jsonl", feedRows.map((r) => JSON.stringify(r)).join("\n") + "\n");
+generated(
+  "feeds/openai-product-feed.csv",
+  [feed.columns, ...feedRows.map((r) => feed.columns.map((c) => r[c]))].map((cells) => cells.map(csvCell).join(",")).join("\r\n") + "\r\n",
+);
 
 /* ------------------------------------------------------------------ report */
 

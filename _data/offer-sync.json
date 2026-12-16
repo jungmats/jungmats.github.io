@@ -1,0 +1,10 @@
+{
+  "$comment": "The last commit of the consulting-methodology repository whose public offer texts (and product feed texts) were copied to the website. _tools/check-site.mjs warns when that repository has newer changes to these paths. After copying them over, run `node _tools/check-site.mjs --mark-offers-synced`. See _data/README.md.",
+  "repo": "~/Documents/Consulting/consulting-methodology",
+  "paths": [
+    "*/offer-public.md",
+    "*/offer-public-fr.md",
+    "shared/product-feed/build_feed.py"
+  ],
+  "synced": "5bb936b0d48724081dfd519bb11ec8ecbb86c3eb"
+}

@@ -1,0 +1,96 @@
+{
+  "$comment": "Product feed for the ChatGPT Business Hub (OpenAI commerce feed, https://developers.openai.com/commerce/specs/file-upload/products). node _tools/build-prices.mjs writes feeds/openai-product-feed.jsonl and .csv from this file: each item's price comes from its `offer` in prices.json, and {price:<offer-id>} in a description becomes that offer's price (e.g. 490 EUR). `page` and `image` are paths on the site. See _data/README.md.",
+  "common": {
+    "brand": "ElevIQ Solutions",
+    "seller_name": "ElevIQ Solutions",
+    "availability": "in_stock",
+    "condition": "new",
+    "product_category": "Services > Business Services > Consulting",
+    "target_countries": [
+      "FR",
+      "DE",
+      "GB",
+      "US"
+    ],
+    "store_country": "FR",
+    "is_eligible_search": true,
+    "is_eligible_checkout": false
+  },
+  "columns": [
+    "item_id",
+    "group_id",
+    "listing_has_variations",
+    "variant_dict",
+    "title",
+    "description",
+    "url",
+    "brand",
+    "seller_name",
+    "seller_url",
+    "image_url",
+    "additional_image_urls",
+    "price",
+    "availability",
+    "condition",
+    "product_category",
+    "target_countries",
+    "store_country",
+    "is_eligible_search",
+    "is_eligible_checkout"
+  ],
+  "items": [
+    {
+      "item_id": "ELEVIQ-READINESS-SITE-REPORT",
+      "title": "AI Readiness Analysis: Site Report",
+      "description": "Can AI assistants reach, read and correctly understand your website? The Site Report looks at your website from the outside, the way AI crawlers read it: 40 technical checks, a read of every page, and a prioritized action plan backed by evidence. It needs none of your time and no access to your systems, and is delivered in 1 to 2 business days. Optional, ordered separately: implementation of the action plan (kit from {price:implementation-kit}, done for you from {price:implementation-done-for-you}) and monthly monitoring of the technical checks ({price:monthly-monitoring} per month, 3-month minimum). The Site Report's price is credited in full against a later order. Price excludes VAT.",
+      "offer": "site-report",
+      "page": "/services/ai-agent-readiness.html",
+      "image": "/images/readiness_banner.jpg"
+    },
+    {
+      "item_id": "ELEVIQ-JOURNEYS-DESIGN",
+      "title": "AI Customer Journey Design",
+      "description": "Make sure AI assistants present your business the way you would and can take your customers to the next step: a booking, an enquiry, a sign-up. We start from your customer journeys, agreed in a workshop, test 3 journeys (up to 12 real customer requests) on 3 AI assistants, trace failures to their causes and recommend the smallest effective fixes. Includes the technical audit, the test results, prioritized recommendations, a blueprint and a review session. No rebuild of your website needed. Optional, ordered separately: implementation (kit from {price:implementation-kit}, done for you from {price:implementation-done-for-you}) and monthly monitoring of the test prompts ({price:journey-monitoring} per month, 3-month minimum). If you already ordered the AI Readiness Analysis, its price is credited in full. Price excludes VAT.",
+      "offer": "customer-journey-design",
+      "page": "/services/ai-customer-journey-design.html",
+      "image": "/images/path_banner.jpg"
+    },
+    {
+      "item_id": "ELEVIQ-NAVIGATOR-INSTALL",
+      "title": "AI Journeys Navigator: Installation with first customer journey",
+      "description": "Let AI assistants book, request quotes and get prices from you, on behalf of your customers. The AI Journeys Navigator connects to the booking, quote or enquiry system you already use (through an API or an MCP server) and runs on your own domain and your own Cloudflare account. You set the rules, such as a confirmed email address for bookings, and see on a dashboard what assistants asked for, how far they got and why they stopped. Installation includes the Navigator installed and tested, the dashboard, and your first customer journey connected. Support is {price:navigator-support} per month: up to 10 customer journeys, new versions of the Navigator and email support. Prices exclude VAT.",
+      "offer": "navigator-installation",
+      "page": "/services/ai-journeys-navigator.html",
+      "image": "/images/navigator_banner.jpg",
+      "additional_images": [
+        "/images/navigator-dashboard-overview.png"
+      ]
+    },
+    {
+      "item_id": "ELEVIQ-MONETIZATION-DIAGNOSTIC",
+      "group_id": "ELEVIQ-MONETIZATION",
+      "listing_has_variations": true,
+      "variant_dict": {
+        "package": "Diagnostic"
+      },
+      "title": "Agentic Web Monetization Strategy: Diagnostic",
+      "description": "A focused assessment of whether AI-agent consumption of your content creates a meaningful revenue risk or a new monetization opportunity. Includes a business model and exposure session, up to 5 content or transaction areas, an exposure and value map, up to 3 monetization models and a review session. Price excludes VAT.",
+      "offer": "monetization-diagnostic",
+      "page": "/services/agentic-web-monetization.html",
+      "image": "/images/marketplace_banner.jpg"
+    },
+    {
+      "item_id": "ELEVIQ-MONETIZATION-BLUEPRINT",
+      "group_id": "ELEVIQ-MONETIZATION",
+      "listing_has_variations": true,
+      "variant_dict": {
+        "package": "Blueprint"
+      },
+      "title": "Agentic Web Monetization Strategy: Blueprint",
+      "description": "A deeper analysis covering agent exposure, content economics, machine distribution, monetization opportunities and a prioritized roadmap for testing the strongest models. Includes everything in the Diagnostic, up to 10 content or transaction areas, an asset map, machine-only products, up to 5 monetization models, a distribution design, an experiment portfolio, a written blueprint and a decision session. Price excludes VAT.",
+      "offer": "monetization-blueprint",
+      "page": "/services/agentic-web-monetization.html",
+      "image": "/images/marketplace_banner.jpg"
+    }
+  ]
+}
