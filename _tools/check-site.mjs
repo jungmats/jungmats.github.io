@@ -5,7 +5,7 @@
  *   node _tools/check-site.mjs                        report; exit 1 on a problem
  *   node _tools/check-site.mjs --hook                 for the Stop hook: also updates the sitemap
  *                                                     dates, reports to Claude Code and as a macOS
- *                                                     notification; silent when all is well
+ *                                                     notification when something is wrong
  *   node _tools/check-site.mjs --mark-offers-synced   record that the offer texts of the
  *                                                     consulting-methodology repo are on the site
  *
@@ -242,8 +242,15 @@ function notify(title, message) {
 }
 
 if (HOOK) {
+  // a short line in the terminal every time, details when there is something to see
+  const plural = (n, w) => `${n} ${w}${n > 1 ? "s" : ""}`;
+  const summary = errors.length
+    ? `✗ site checks: ${plural(errors.length, "problem")}${warnings.length ? `, ${plural(warnings.length, "note")}` : ""}`
+    : warnings.length
+      ? `✓ site checks passed, ${plural(warnings.length, "note")}`
+      : "✓ site checks passed";
+  console.log(JSON.stringify({ systemMessage: text ? `${summary}\n${text}` : summary }));
   if (errors.length || warnings.length) {
-    console.log(JSON.stringify({ systemMessage: `check-site:\n${text}` }));
     const first = (errors[0] ?? warnings[0]).split("\n")[0];
     const title = errors.length ? `eleviq.solutions: ${errors.length} problem${errors.length > 1 ? "s" : ""}` : "eleviq.solutions";
     const more = errors.length + warnings.length > 1 ? ` (+${errors.length + warnings.length - 1} more)` : "";

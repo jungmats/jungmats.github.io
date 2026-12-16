@@ -198,4 +198,4 @@ The texts come from `shared/product-feed/build_feed.py` in the consulting-method
 
 It also warns when the public offer texts in the consulting-methodology repository (`_data/offer-sync.json`) changed after the last copy to the website. After copying them, run `node _tools/check-site.mjs --mark-offers-synced`.
 
-It runs as a Claude Code Stop hook (`.claude/settings.json`, local only: `.claude/` is not in the repo) with `--hook`. It updates the sitemap dates. If something is wrong or changed, it reports it in Claude Code and as a macOS notification. It never changes anything else.
+It runs as a Claude Code Stop hook (`.claude/settings.json`, local only: `.claude/` is not in the repo) with `--hook`. It updates the sitemap dates. It always shows a one-line result in Claude Code (`✓ site checks passed`, or the problems). It also sends a macOS notification when something is wrong or changed. It never changes anything else.
