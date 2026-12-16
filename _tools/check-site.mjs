@@ -197,7 +197,11 @@ if (existsSync(join(repo, ".git"))) {
     if (log) warnings.push(`offer texts changed in consulting-methodology since the last copy:\n    ${log.split("\n").join("\n    ")}`);
     if (dirty) warnings.push(`uncommitted offer text changes in consulting-methodology:\n    ${dirty.split("\n").join("\n    ")}`);
   } catch {
-    warnings.push(`could not compare offer texts with consulting-methodology (is ${sync.synced.slice(0, 7)} still there?)`);
+    // a background job (daily-check, launchd) may not read ~/Documents: macOS privacy, not a problem
+    let readable = true;
+    try { readdirSync(repo); } catch { readable = false; }
+    if (readable) warnings.push(`could not compare offer texts with consulting-methodology (is ${sync.synced.slice(0, 7)} still there?)`);
+    else if (!process.env.ELEVIQ_BACKGROUND) warnings.push(`not allowed to read ${sync.repo}: offer texts not compared`);
   }
 }
 

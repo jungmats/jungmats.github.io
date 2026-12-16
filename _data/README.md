@@ -199,3 +199,9 @@ The texts come from `shared/product-feed/build_feed.py` in the consulting-method
 It also warns when the public offer texts in the consulting-methodology repository (`_data/offer-sync.json`) changed after the last copy to the website. After copying them, run `node _tools/check-site.mjs --mark-offers-synced`.
 
 It runs as a Claude Code Stop hook (`.claude/settings.json`, local only: `.claude/` is not in the repo) with `--hook`. It updates the sitemap dates. It always shows a one-line result in Claude Code (`✅ site checks passed`, or ❌ problems and ⚠️ notes). It also sends a macOS notification when something is wrong or changed. It never changes anything else.
+
+# Daily check
+
+`node _tools/daily-check.mjs` asks whether there is anything new to bring onto the site: new newsletter editions (LinkedIn), new, changed or removed Google reviews, and everything `check-site.mjs` checks. It writes nothing. When something is new or wrong, it sends a macOS notification. Every run adds a line to `~/Library/Logs/eleviq-daily-check.log`.
+
+`node _tools/daily-check.mjs --install` runs it every day at 09:00 as a launchd agent (`~/Library/LaunchAgents/solutions.eleviq.daily-check.plist`). A Mac that is asleep at 9 runs it on waking. `--uninstall` stops it. macOS doesn't let background jobs read `~/Documents`, so the daily run skips the offer-text comparison. The Stop hook does it while Claude works on the site.
